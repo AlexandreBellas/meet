@@ -417,6 +417,8 @@ class Booking extends EA_Controller
             // Sanitize customer fields - only allow expected fields
             $customer = array_intersect_key($customer, array_flip($this->allowed_customer_fields));
 
+            $customer = $this->normalize_public_customer($customer);
+
             // Sanitize appointment fields - only allow expected fields
             $appointment = array_intersect_key($appointment, array_flip($this->allowed_appointment_fields));
 
@@ -601,6 +603,53 @@ class Booking extends EA_Controller
         } catch (Throwable $e) {
             json_exception($e);
         }
+    }
+
+    /**
+     * Map the public booking form onto the existing customer record fields.
+     *
+     * The public page collects a single name, email and notes. Required last-name and phone settings still apply to
+     * admin pages, so missing public values are filled with placeholders that keep validation and Google Calendar
+     * attendee data working.
+     *
+     * @param array $customer Customer payload from the booking page.
+     *
+     * @return array Normalized customer payload.
+     */
+    protected function normalize_public_customer(array $customer): array
+    {
+        $first_name = trim((string) ($customer['first_name'] ?? ''));
+        $last_name = trim((string) ($customer['last_name'] ?? ''));
+
+        if ($first_name !== '' && $last_name === '') {
+            $parts = preg_split('/\s+/', $first_name) ?: [];
+            $customer['first_name'] = array_shift($parts) ?: $first_name;
+            $customer['last_name'] = $parts ? implode(' ', $parts) : '-';
+        }
+
+        if (trim((string) ($customer['last_name'] ?? '')) === '') {
+            $customer['last_name'] = '-';
+        }
+
+        if (trim((string) ($customer['phone_number'] ?? '')) === '') {
+            $customer['phone_number'] = '-';
+        }
+
+        foreach (['address', 'city', 'zip_code'] as $field) {
+            if (trim((string) ($customer[$field] ?? '')) === '' && setting('require_' . $field)) {
+                $customer[$field] = '-';
+            }
+        }
+
+        for ($i = 1; $i <= 5; $i++) {
+            $field = 'custom_field_' . $i;
+
+            if (setting('require_' . $field) && trim((string) ($customer[$field] ?? '')) === '') {
+                $customer[$field] = '-';
+            }
+        }
+
+        return $customer;
     }
 
     /**

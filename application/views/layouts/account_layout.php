@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#35A768">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
     <?php slot('meta'); ?>
@@ -31,12 +31,6 @@
             <?php slot('content'); ?>
         </div>
 
-        <div class="card-footer text-center py-3">
-            <small>
-                Powered by
-                <a href="https://easyappointments.org">Easy!Appointments</a>
-            </small>
-        </div>
     </div>
 
 </div>

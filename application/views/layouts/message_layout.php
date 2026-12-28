@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#35A768">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
     <?php slot('meta'); ?>
@@ -17,9 +17,10 @@
     <link rel="stylesheet" type="text/css"
           href="<?= asset_url('assets/css/themes/' . html_escape(setting('theme', 'default')) . '.css') ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
-    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php component('company_color_style', ['company_color' => vars('company_color')]); ?>
+
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php slot('styles'); ?>
 </head>
@@ -30,33 +31,22 @@
 
             <?php slot('content'); ?>
 
+            <?php if (vars('legal_notice_url') || vars('imprint_url')): ?>
             <div class="mt-2">
                 <small>
-                    Powered by
-                    <a href="https://easyappointments.org">Easy!Appointments</a>
-
                     <?php if (vars('legal_notice_url')): ?>
-                        <span class="mx-1">|</span>
                         <a href="<?= e(vars('legal_notice_url')) ?>" target="_blank"><?= lang('legal_notice') ?></a>
                     <?php endif; ?>
 
                     <?php if (vars('imprint_url')): ?>
-                        <span class="mx-1">|</span>
+                        <?php if (vars('legal_notice_url')): ?>
+                            <span class="mx-1">|</span>
+                        <?php endif; ?>
                         <a href="<?= e(vars('imprint_url')) ?>" target="_blank"><?= lang('imprint') ?></a>
                     <?php endif; ?>
                 </small>
-
-                <?php if (vars('display_login_button')): ?>
-                    <div class="mt-3">
-                        <a class="backend-link badge bg-primary text-decoration-none px-2 d-inline-block p-1"
-                           href="<?= session('user_id') ? site_url('calendar') : site_url('login') ?>"
-                           style="min-width: 120px;">
-                            <i class="fas fa-sign-in-alt me-2"></i>
-                            <?= session('user_id') ? lang('backend_section') : lang('login') ?>
-                        </a>
-                    </div>
-                <?php endif; ?>
             </div>
+            <?php endif; ?>
 
         </div>
     </div>

@@ -231,9 +231,11 @@ class Google_sync
         $event_provider->setEmail($provider['email']);
         $event->attendees[] = $event_provider;
 
-        if (!empty($customer['first_name']) && !empty($customer['last_name']) && !empty($customer['email'])) {
+        $customer_display_name = $this->customer_display_name($customer);
+
+        if ($customer_display_name !== '' && !empty($customer['email'])) {
             $event_customer = new Google_Service_Calendar_EventAttendee();
-            $event_customer->setDisplayName($customer['first_name'] . ' ' . $customer['last_name']);
+            $event_customer->setDisplayName($customer_display_name);
             $event_customer->setEmail($customer['email']);
             $event->attendees[] = $event_customer;
         }
@@ -317,9 +319,11 @@ class Google_sync
         $event_provider->setEmail($provider['email']);
         $event->attendees[] = $event_provider;
 
-        if (!empty($customer['first_name']) && !empty($customer['last_name']) && !empty($customer['email'])) {
+        $customer_display_name = $this->customer_display_name($customer);
+
+        if ($customer_display_name !== '' && !empty($customer['email'])) {
             $event_customer = new Google_Service_Calendar_EventAttendee();
-            $event_customer->setDisplayName($customer['first_name'] . ' ' . $customer['last_name']);
+            $event_customer->setDisplayName($customer_display_name);
             $event_customer->setEmail($customer['email']);
             $event->attendees[] = $event_customer;
         }
@@ -702,5 +706,29 @@ class Google_sync
         }
 
         return $event_dt;
+    }
+
+    /**
+     * Build the Google Calendar attendee name from the stored customer fields.
+     *
+     * Public bookings may store "-" as a last-name placeholder, which should not appear on the event.
+     *
+     * @param array $customer Customer record.
+     *
+     * @return string Display name, or an empty string when no usable name is present.
+     */
+    private function customer_display_name(array $customer): string
+    {
+        $parts = [];
+
+        foreach (['first_name', 'last_name'] as $field) {
+            $value = trim((string) ($customer[$field] ?? ''));
+
+            if ($value !== '' && $value !== '-') {
+                $parts[] = $value;
+            }
+        }
+
+        return implode(' ', $parts);
     }
 }
