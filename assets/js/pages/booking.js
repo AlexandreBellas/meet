@@ -19,13 +19,10 @@ App.Pages.Booking = (function () {
     const $selectService = $('#select-service');
     const $selectProvider = $('#select-provider');
     const $selectTimezone = $('#select-timezone');
+    const $customerName = $('#customer-name');
     const $firstName = $('#first-name');
     const $lastName = $('#last-name');
     const $email = $('#email');
-    const $phoneNumber = $('#phone-number');
-    const $address = $('#address');
-    const $city = $('#city');
-    const $zipCode = $('#zip-code');
     const $notes = $('#notes');
     const $captchaTitle = $('.captcha-title');
     const $availableHours = $('#available-hours');
@@ -37,7 +34,6 @@ App.Pages.Booking = (function () {
     const $customField4 = $('#custom-field-4');
     const $customField5 = $('#custom-field-5');
     const $displayBookingSelection = $('.display-booking-selection');
-    const $rememberMe = $('#remember-me');
     const $bookingChoices = $('#booking-choices');
     const $providerChoice = $('#provider-choice');
     const tippy = window.tippy;
@@ -282,15 +278,15 @@ App.Pages.Booking = (function () {
             refreshSchedule();
             showStep(1);
 
-            prefillFromQueryParam('#first-name', 'first_name');
-            prefillFromQueryParam('#last-name', 'last_name');
-            prefillFromQueryParam('#email', 'email');
-            prefillFromQueryParam('#phone-number', 'phone');
-            prefillFromQueryParam('#address', 'address');
-            prefillFromQueryParam('#city', 'city');
-            prefillFromQueryParam('#zip-code', 'zip');
+            const queryFirstName = App.Utils.Url.queryParam('first_name') || '';
+            const queryLastName = App.Utils.Url.queryParam('last_name') || '';
+            const queryName = App.Utils.Url.queryParam('name') || `${queryFirstName} ${queryLastName}`.trim();
 
-            initializeRememberMe();
+            if (queryName) {
+                $customerName.val(queryName);
+            }
+
+            prefillFromQueryParam('#email', 'email');
         }
 
         App.Pages.Booking.updateConfirmFrame();
@@ -637,15 +633,27 @@ App.Pages.Booking = (function () {
             return false;
         }
 
-        const phoneNumber = $phoneNumber.val();
+        return true;
+    }
 
-        if (phoneNumber && !App.Utils.Validation.phone(phoneNumber)) {
-            $phoneNumber.addClass('is-invalid');
-            $('#form-message').removeAttr('hidden').text(lang('invalid_phone'));
-            return false;
+    function splitCustomerName(fullName) {
+        const parts = String(fullName || '')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (!parts.length) {
+            return {firstName: '', lastName: ''};
         }
 
-        return true;
+        if (parts.length === 1) {
+            return {firstName: parts[0], lastName: '-'};
+        }
+
+        return {
+            firstName: parts[0],
+            lastName: parts.slice(1).join(' '),
+        };
     }
 
     /**
@@ -728,24 +736,12 @@ App.Pages.Booking = (function () {
             </div>
         `);
 
-        const firstName = App.Utils.String.escapeHtml($firstName.val());
-        const lastName = App.Utils.String.escapeHtml($lastName.val());
-        const fullName = `${firstName} ${lastName}`.trim();
+        const fullName = App.Utils.String.escapeHtml($customerName.val());
         const email = App.Utils.String.escapeHtml($email.val());
-        const phoneNumber = App.Utils.String.escapeHtml($phoneNumber.val());
-        const address = App.Utils.String.escapeHtml($address.val());
-        const city = App.Utils.String.escapeHtml($city.val());
-        const zipCode = App.Utils.String.escapeHtml($zipCode.val());
+        const nameParts = splitCustomerName($customerName.val());
 
-        const addressParts = [];
-
-        if (city) {
-            addressParts.push(city);
-        }
-
-        if (zipCode) {
-            addressParts.push(zipCode);
-        }
+        $firstName.val(nameParts.firstName);
+        $lastName.val(nameParts.lastName);
 
         $('#customer-details').html(`
             <div>
@@ -758,34 +754,20 @@ App.Pages.Booking = (function () {
                 <div class="mb-2" ${!email ? 'hidden' : ''}>
                     ${email}
                 </div>
-                <div class="mb-2" ${!phoneNumber ? 'hidden' : ''}>
-                    ${phoneNumber}
-                </div>
-                <div class="mb-2" ${!address ? 'hidden' : ''}>
-                    ${address}
-                </div>
-                <div class="mb-2" ${!addressParts.length ? 'hidden' : ''}>
-                    ${addressParts.join(', ')}
-                </div>
             </div>
         `);
 
         const data = {};
 
         data.customer = {
-            last_name: $lastName.val(),
-            first_name: $firstName.val(),
+            last_name: nameParts.lastName,
+            first_name: nameParts.firstName,
             email: $email.val(),
-            phone_number: $phoneNumber.val(),
-            address: $address.val(),
-            city: $city.val(),
-            zip_code: $zipCode.val(),
+            phone_number: '',
+            address: '',
+            city: '',
+            zip_code: '',
             timezone: $selectTimezone.val(),
-            custom_field_1: $customField1.val(),
-            custom_field_2: $customField2.val(),
-            custom_field_3: $customField3.val(),
-            custom_field_4: $customField4.val(),
-            custom_field_5: $customField5.val(),
         };
 
         data.appointment = {
@@ -866,24 +848,16 @@ App.Pages.Booking = (function () {
                 startMoment.format('YYYY-MM-DD'),
             );
 
-            $lastName.val(customer.last_name);
+            const restoredLastName = customer.last_name && customer.last_name !== '-' ? customer.last_name : '';
+            $customerName.val(`${customer.first_name || ''} ${restoredLastName}`.trim());
             $firstName.val(customer.first_name);
+            $lastName.val(customer.last_name);
             $email.val(customer.email);
-            $phoneNumber.val(customer.phone_number);
-            $address.val(customer.address);
-            $city.val(customer.city);
-            $zipCode.val(customer.zip_code);
             if (customer.timezone) {
                 $selectTimezone.val(customer.timezone);
             }
             const appointmentNotes = appointment.notes !== null ? appointment.notes : '';
             $notes.val(appointmentNotes);
-
-            $customField1.val(customer.custom_field_1);
-            $customField2.val(customer.custom_field_2);
-            $customField3.val(customer.custom_field_3);
-            $customField4.val(customer.custom_field_4);
-            $customField5.val(customer.custom_field_5);
 
             App.Pages.Booking.updateConfirmFrame();
 

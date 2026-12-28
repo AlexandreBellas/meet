@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#35A768">
+    <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
     <meta property="og:title" content="<?= lang('page_title') . ' ' . e(vars('company_name')) ?> | Easy!Appointments"/>
@@ -27,9 +27,10 @@
         'assets/css/themes/' . html_escape(vars('theme')) . '.css',
     ) ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
-    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php component('company_color_style', ['company_color' => vars('company_color')]); ?>
+
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php slot('styles'); ?>
 </head>

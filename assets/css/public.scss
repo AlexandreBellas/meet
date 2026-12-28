@@ -6,15 +6,26 @@
  * ---------------------------------------------------------------------------- */
 
 body.ea-public {
-    --ea-public-bg: #f4f6f8;
+    --ea-public-bg: #f5f3ff;
     --ea-public-card: #ffffff;
-    --ea-public-text: #1f2933;
-    --ea-public-muted: #52606d;
-    --ea-public-border: #d9e2ec;
-    --ea-public-radius: 16px;
-    --ea-public-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+    --ea-public-text: #1e1b4b;
+    --ea-public-muted: #4c4a6a;
+    --ea-public-border: #ddd6fe;
+    --ea-public-radius: 20px;
+    --ea-public-shadow: 0 24px 60px rgba(79, 70, 229, 0.12);
+    --ea-accent: #4f46e5;
+    --ea-accent-hover: #4338ca;
+    --ea-accent-soft: #eef2ff;
+    --ea-accent-ring: rgba(79, 70, 229, 0.28);
+    --bs-primary: #4f46e5;
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-link-color: #4f46e5;
+    --bs-link-hover-color: #4338ca;
 
-    background: var(--ea-public-bg);
+    background:
+        radial-gradient(circle at top left, rgba(99, 102, 241, 0.16), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.12), transparent 28%),
+        var(--ea-public-bg);
     color: var(--ea-public-text);
     font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     min-height: 100vh;
@@ -25,7 +36,7 @@ body.ea-public .ea-skip-link {
     left: 1rem;
     top: -3rem;
     z-index: 1000;
-    background: #111827;
+    background: #1e1b4b;
     color: #fff;
     padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
@@ -37,7 +48,7 @@ body.ea-public .ea-skip-link:focus {
 
 body.ea-public .ea-public-shell {
     min-height: 100vh;
-    padding: 1.25rem 0.75rem 2rem;
+    padding: 1.5rem 1rem 2rem;
 }
 
 body.ea-public .ea-public-stage {
@@ -48,7 +59,7 @@ body.ea-public .ea-public-stage {
 body.ea-public .ea-booking-card,
 body.ea-public #message-frame,
 body.ea-public .ea-account-card {
-    width: min(1080px, 100%);
+    width: min(1180px, 100%);
     background: var(--ea-public-card);
     border: 1px solid var(--ea-public-border);
     border-radius: var(--ea-public-radius);
@@ -62,7 +73,7 @@ body.ea-public #book-appointment-wizard #header.ea-booking-header {
     gap: 1rem;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 1.25rem;
+    padding: 1.1rem 1.5rem;
     border-bottom: 1px solid var(--ea-public-border);
     background: #fff !important;
     color: var(--ea-public-text);
@@ -72,7 +83,7 @@ body.ea-public .ea-booking-brand {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-weight: 650;
+    font-weight: 700;
     font-size: 1.05rem;
 }
 
@@ -83,7 +94,7 @@ body.ea-public .ea-booking-brand img {
 
 body.ea-public .ea-booking-steps {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.85rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -94,15 +105,15 @@ body.ea-public .ea-step {
     align-items: center;
     gap: 0.45rem;
     color: var(--ea-public-muted);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
 
 body.ea-public .ea-step-index {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.85rem;
+    height: 1.85rem;
     border-radius: 999px;
     border: 1px solid var(--ea-public-border);
     background: #fff;
@@ -113,10 +124,17 @@ body.ea-public .ea-step.active-step {
     color: var(--ea-public-text);
 }
 
-body.ea-public .ea-step.active-step .ea-step-index {
-    background: var(--bs-primary);
-    border-color: var(--bs-primary);
-    color: #fff;
+body.ea-public .ea-step.active-step .ea-step-index,
+body.ea-public .btn-primary {
+    background: var(--ea-accent) !important;
+    border-color: var(--ea-accent) !important;
+    color: #fff !important;
+}
+
+body.ea-public .btn-primary:hover,
+body.ea-public .btn-primary:focus {
+    background: var(--ea-accent-hover) !important;
+    border-color: var(--ea-accent-hover) !important;
 }
 
 body.ea-public .ea-manage-bar {
@@ -124,38 +142,46 @@ body.ea-public .ea-manage-bar {
     gap: 1rem;
     justify-content: space-between;
     align-items: center;
-    padding: 0.85rem 1.25rem;
-    background: #fff7e6;
-    border-bottom: 1px solid #f3d19a;
+    padding: 0.9rem 1.5rem;
+    background: #fff7ed;
+    border-bottom: 1px solid #fed7aa;
 }
 
 body.ea-public .ea-manage-bar-danger {
-    background: #fdecec;
-    border-bottom-color: #f0b4b4;
+    background: #fef2f2;
+    border-bottom-color: #fecaca;
 }
 
 body.ea-public .ea-booking-body {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: stretch;
+}
+
+body.ea-public .ea-booking-aside,
+body.ea-public .ea-wizard-frame {
+    padding: 1.5rem;
 }
 
 body.ea-public .ea-booking-aside {
-    padding: 1.5rem 1.25rem;
     border-right: 1px solid var(--ea-public-border);
-    background: #fbfcfd;
+    background: #faf9ff;
 }
 
 body.ea-public .ea-booking-kicker {
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.4rem;
     color: var(--ea-public-muted);
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
 }
 
-body.ea-public .ea-booking-title {
-    font-size: 1.35rem;
-    line-height: 1.3;
+body.ea-public .ea-booking-title,
+body.ea-public .ea-wizard-frame .frame-title {
+    font-size: 1.4rem;
+    line-height: 1.25;
+    font-weight: 700;
     margin: 0 0 1.25rem;
 }
 
@@ -164,20 +190,20 @@ body.ea-public .ea-booking-meta {
     margin: 0 0 1rem;
     padding: 0;
     display: grid;
-    gap: 0.7rem;
+    gap: 0.75rem;
     color: var(--ea-public-muted);
 }
 
 body.ea-public .ea-booking-meta li {
     display: flex;
-    gap: 0.6rem;
+    gap: 0.65rem;
     align-items: flex-start;
 }
 
 body.ea-public .ea-booking-meta i {
     width: 1rem;
     margin-top: 0.2rem;
-    color: var(--bs-primary);
+    color: var(--ea-accent);
 }
 
 body.ea-public .ea-service-description {
@@ -189,16 +215,6 @@ body.ea-public .ea-booking-main {
     min-width: 0;
 }
 
-body.ea-public .ea-wizard-frame {
-    padding: 1.5rem 1.25rem 1.25rem;
-}
-
-body.ea-public .ea-wizard-frame .frame-title {
-    font-size: 1.35rem;
-    font-weight: 650;
-    margin: 0 0 1.25rem;
-}
-
 body.ea-public .ea-booking-choices {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -208,96 +224,176 @@ body.ea-public .ea-booking-choices {
 
 body.ea-public .ea-schedule {
     display: grid;
-    grid-template-columns: minmax(260px, 1fr) minmax(220px, 280px);
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
     gap: 1.5rem;
     align-items: start;
 }
 
-body.ea-public #select-date .flatpickr-calendar.inline {
+body.ea-public .ea-schedule-calendar,
+body.ea-public .ea-schedule-slots,
+body.ea-public .ea-details-form,
+body.ea-public .ea-details-summary {
+    min-width: 0;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-wrapper,
+body.ea-public .ea-schedule-calendar .flatpickr-calendar.inline {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-calendar.inline {
     margin: 0;
     box-shadow: none;
     border: 1px solid var(--ea-public-border);
-    border-radius: 12px;
-    width: 100%;
-    max-width: 340px;
+    border-radius: 16px;
+    background: #fff;
 }
 
-body.ea-public #select-date .flatpickr-days,
-body.ea-public #select-date .dayContainer {
-    width: 100%;
-    min-width: 100%;
-    max-width: 100%;
+body.ea-public .ea-schedule-calendar .flatpickr-months {
+    padding: 0.75rem 0.5rem 0.25rem;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-current-month {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-prev-month,
+body.ea-public .ea-schedule-calendar .flatpickr-next-month {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    fill: var(--ea-accent);
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-rContainer,
+body.ea-public .ea-schedule-calendar .flatpickr-weekdays,
+body.ea-public .ea-schedule-calendar .flatpickr-days,
+body.ea-public .ea-schedule-calendar .dayContainer {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+}
+
+body.ea-public .ea-schedule-calendar span.flatpickr-weekday {
+    color: var(--ea-public-muted);
+    font-weight: 700;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-day {
+    max-width: none !important;
+    width: 14.28% !important;
+    height: 56px !important;
+    line-height: 56px !important;
+    margin: 2px 0;
+    border-radius: 12px;
+    font-weight: 650;
+    color: var(--ea-public-text);
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-day:not(.flatpickr-disabled):not(.prevMonthDay):not(.nextMonthDay) {
+    background: var(--ea-accent-soft);
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-day:hover,
+body.ea-public .ea-schedule-calendar .flatpickr-day:focus {
+    background: #e0e7ff;
+    border-color: transparent;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-day.selected,
+body.ea-public .ea-schedule-calendar .flatpickr-day.selected:hover {
+    background: var(--ea-accent) !important;
+    border-color: var(--ea-accent) !important;
+    color: #fff !important;
+}
+
+body.ea-public .ea-schedule-calendar .flatpickr-day.flatpickr-disabled,
+body.ea-public .ea-schedule-calendar .flatpickr-day.prevMonthDay,
+body.ea-public .ea-schedule-calendar .flatpickr-day.nextMonthDay {
+    background: transparent;
+    color: #b7b3cc;
+    font-weight: 500;
 }
 
 body.ea-public .ea-slots-heading {
-    font-weight: 650;
+    font-weight: 700;
     margin: 0 0 0.75rem;
 }
 
 body.ea-public .ea-available-hours {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.55rem;
-    max-height: 340px;
+    gap: 0.6rem;
+    max-height: 430px;
     overflow: auto;
-    padding-right: 0.25rem;
+    padding-right: 0.2rem;
 }
 
 body.ea-public #available-hours .available-hour {
     width: 100%;
+    min-height: 48px;
     border: 1px solid var(--ea-public-border);
     background: #fff;
     color: var(--ea-public-text);
-    border-radius: 10px;
-    padding: 0.7rem 0.85rem;
-    font-weight: 600;
+    border-radius: 12px;
+    padding: 0.75rem 0.9rem;
+    font-weight: 650;
 }
 
 body.ea-public #available-hours .available-hour:hover,
 body.ea-public #available-hours .available-hour:focus-visible {
-    border-color: var(--bs-primary);
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.25);
+    border-color: var(--ea-accent);
+    background: var(--ea-accent-soft);
+    outline: 2px solid var(--ea-accent-ring);
     outline-offset: 1px;
 }
 
 body.ea-public #available-hours .selected-hour {
-    background: var(--bs-primary) !important;
-    border-color: var(--bs-primary) !important;
+    background: var(--ea-accent) !important;
+    border-color: var(--ea-accent) !important;
     color: #fff !important;
 }
 
 body.ea-public .ea-details-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    gap: 1.5rem;
+    align-items: start;
 }
 
 body.ea-public .ea-details-summary {
-    background: #f8fafc;
+    background: #faf9ff;
     border: 1px solid var(--ea-public-border);
-    border-radius: 12px;
-    padding: 1rem;
+    border-radius: 16px;
+    padding: 1.15rem;
 }
 
 body.ea-public .ea-summary-heading {
     font-size: 1rem;
-    margin: 0 0 0.75rem;
+    font-weight: 700;
+    margin: 0 0 0.85rem;
 }
 
 body.ea-public .ea-command-buttons {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem;
     margin-top: 1.5rem;
 }
 
 body.ea-public .ea-command-buttons .btn {
-    min-width: 120px;
+    min-width: 128px;
+    min-height: 44px;
+    border-radius: 12px;
+    font-weight: 650;
 }
 
 body.ea-public .ea-booking-footer {
     border-top: 1px solid var(--ea-public-border);
-    padding: 0.9rem 1.25rem;
+    padding: 0.9rem 1.5rem;
 }
 
 body.ea-public .ea-booking-footer-inner {
@@ -312,6 +408,16 @@ body.ea-public .footer-options {
     display: flex;
     gap: 0.5rem;
     align-items: center;
+    margin-left: auto;
+}
+
+body.ea-public .ea-language-button {
+    border: 1px solid var(--ea-public-border);
+    background: #fff;
+    color: var(--ea-public-text);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-weight: 650;
 }
 
 body.ea-public .ea-empty-state {
@@ -336,6 +442,17 @@ body.ea-public #message-icon {
     height: auto;
 }
 
+body.ea-public .ea-success-icon {
+    width: 100px;
+    height: 100px;
+    background: var(--ea-accent-soft);
+    color: var(--ea-accent);
+}
+
+body.ea-public .ea-success-title {
+    color: var(--ea-accent);
+}
+
 body.ea-public .ea-account-wrap {
     min-height: 100vh;
     display: flex;
@@ -350,15 +467,23 @@ body.ea-public .ea-account-card {
 
 body.ea-public .form-control,
 body.ea-public .form-select {
-    min-height: 44px;
-    border-radius: 10px;
+    min-height: 46px;
+    border-radius: 12px;
+    border-color: var(--ea-public-border);
+}
+
+body.ea-public .form-control:focus,
+body.ea-public .form-select:focus {
+    border-color: var(--ea-accent);
+    box-shadow: 0 0 0 0.2rem var(--ea-accent-ring);
 }
 
 body.ea-public .btn:focus-visible,
 body.ea-public .form-control:focus-visible,
 body.ea-public .form-select:focus-visible,
-body.ea-public .form-check-input:focus-visible {
-    outline: 2px solid rgba(var(--bs-primary-rgb), 0.45);
+body.ea-public .form-check-input:focus-visible,
+body.ea-public .ea-language-button:focus-visible {
+    outline: 2px solid var(--ea-accent-ring);
     outline-offset: 2px;
 }
 
@@ -382,6 +507,11 @@ body.ea-public .form-check-input:focus-visible {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         max-height: none;
     }
+
+    body.ea-public .ea-schedule-calendar .flatpickr-day {
+        height: 48px !important;
+        line-height: 48px !important;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -395,6 +525,11 @@ body.ea-public .form-check-input:focus-visible {
         border-left: 0;
         border-right: 0;
         box-shadow: none;
+    }
+
+    body.ea-public .ea-booking-aside,
+    body.ea-public .ea-wizard-frame {
+        padding: 1.15rem;
     }
 
     body.ea-public .ea-command-buttons {

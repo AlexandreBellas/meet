@@ -8,6 +8,7 @@ developers to maintain and readjust their custom modifications on the main proje
 ### Changed
 
 - The public booking page now uses a two-step flow: pick a date and time, then enter details and confirm, with a single service and provider selected automatically
+- The public booking form now asks only for name, email and notes, and the public pages use a simpler layout without the Easy!Appointments credit or login button
 
 ## [1.6.1] - 2026-10-12
 
