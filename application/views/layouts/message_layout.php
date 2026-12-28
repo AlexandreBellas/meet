@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#35A768">
     <meta name="google" content="notranslate">
 
@@ -17,15 +17,16 @@
     <link rel="stylesheet" type="text/css"
           href="<?= asset_url('assets/css/themes/' . html_escape(setting('theme', 'default')) . '.css') ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php component('company_color_style', ['company_color' => vars('company_color')]); ?>
 
     <?php slot('styles'); ?>
 </head>
-<body>
-<div id="main" class="container min-vh-100">
-    <div class="row wrapper min-vh-100 justify-content-center align-items-center py-3">
-        <div id="message-frame" class="col-12 col-md-8 col-lg-6 my-auto frame-container text-center bg-body rounded shadow p-4 p-md-5">
+<body class="ea-public">
+<div id="main" class="ea-public-shell">
+    <div class="ea-public-stage">
+        <div id="message-frame" class="frame-container">
 
             <?php slot('content'); ?>
 

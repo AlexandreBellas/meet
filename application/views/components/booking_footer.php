@@ -8,34 +8,33 @@
  */
 ?>
 
-<div id="frame-footer" class="p-3 text-center border-top">
-    <small class="d-block d-md-flex">
-        <span class="footer-powered-by small d-block w-100 w-md-50 text-center text-md-start p-1 pe-md-0">
+<div id="frame-footer" class="ea-booking-footer">
+    <small class="ea-booking-footer-inner">
+        <span class="footer-powered-by">
             Powered By
-            <a href="https://easyappointments.org" target="_blank">Easy!Appointments</a>
+            <a href="https://easyappointments.org" target="_blank" rel="noopener noreferrer">Easy!Appointments</a>
 
             <?php if (!empty($legal_notice_url)): ?>
                 <span>|</span>
-                <a href="<?= e($legal_notice_url) ?>" target="_blank"><?= lang('legal_notice') ?></a>
+                <a href="<?= e($legal_notice_url) ?>" target="_blank" rel="noopener noreferrer"><?= lang('legal_notice') ?></a>
             <?php endif; ?>
 
             <?php if (!empty($imprint_url)): ?>
                 <span>|</span>
-                <a href="<?= e($imprint_url) ?>" target="_blank"><?= lang('imprint') ?></a>
+                <a href="<?= e($imprint_url) ?>" target="_blank" rel="noopener noreferrer"><?= lang('imprint') ?></a>
             <?php endif; ?>
         </span>
 
-        <span class="footer-options d-block w-100 w-md-50 text-center text-md-end">
-            <span id="select-language" class="badge bg-secondary d-inline-block my-1 my-md-0 p-1" style="min-width: 100px;">
-                <i class="fas fa-language me-2"></i>
+        <span class="footer-options">
+            <button type="button" id="select-language" class="badge bg-secondary border-0">
+                <i class="fas fa-language me-2" aria-hidden="true"></i>
                 <?= ucfirst(config('language')) ?>
-            </span>
-    
+            </button>
+
             <?php if ($display_login_button): ?>
-                <a class="backend-link badge bg-primary text-decoration-none px-2 d-inline-block my-1 my-md-0 p-1"
-                   href="<?= session('user_id') ? site_url('calendar') : site_url('login') ?>"
-                   style="min-width: 120px;">
-                    <i class="fas fa-sign-in-alt me-2"></i>
+                <a class="backend-link badge bg-primary text-decoration-none"
+                   href="<?= session('user_id') ? site_url('calendar') : site_url('login') ?>">
+                    <i class="fas fa-sign-in-alt me-2" aria-hidden="true"></i>
                     <?= session('user_id') ? lang('backend_section') : lang('login') ?>
                 </a>
             <?php endif; ?>

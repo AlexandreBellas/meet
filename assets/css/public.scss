@@ -1,0 +1,409 @@
+/* ----------------------------------------------------------------------------
+ * Easy!Appointments - Public booking pages
+ *
+ * Styles in this file apply only to guest-facing pages (body.ea-public).
+ * Admin / backend pages do not load this stylesheet.
+ * ---------------------------------------------------------------------------- */
+
+body.ea-public {
+    --ea-public-bg: #f4f6f8;
+    --ea-public-card: #ffffff;
+    --ea-public-text: #1f2933;
+    --ea-public-muted: #52606d;
+    --ea-public-border: #d9e2ec;
+    --ea-public-radius: 16px;
+    --ea-public-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+
+    background: var(--ea-public-bg);
+    color: var(--ea-public-text);
+    font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+}
+
+body.ea-public .ea-skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 1000;
+    background: #111827;
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+}
+
+body.ea-public .ea-skip-link:focus {
+    top: 1rem;
+}
+
+body.ea-public .ea-public-shell {
+    min-height: 100vh;
+    padding: 1.25rem 0.75rem 2rem;
+}
+
+body.ea-public .ea-public-stage {
+    display: flex;
+    justify-content: center;
+}
+
+body.ea-public .ea-booking-card,
+body.ea-public #message-frame,
+body.ea-public .ea-account-card {
+    width: min(1080px, 100%);
+    background: var(--ea-public-card);
+    border: 1px solid var(--ea-public-border);
+    border-radius: var(--ea-public-radius);
+    box-shadow: var(--ea-public-shadow);
+    overflow: hidden;
+}
+
+body.ea-public #book-appointment-wizard #header.ea-booking-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--ea-public-border);
+    background: #fff !important;
+    color: var(--ea-public-text);
+}
+
+body.ea-public .ea-booking-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 650;
+    font-size: 1.05rem;
+}
+
+body.ea-public .ea-booking-brand img {
+    max-height: 40px;
+    width: auto;
+}
+
+body.ea-public .ea-booking-steps {
+    display: flex;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+body.ea-public .ea-step {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ea-public-muted);
+    font-size: 0.9rem;
+}
+
+body.ea-public .ea-step-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--ea-public-border);
+    background: #fff;
+    font-weight: 700;
+}
+
+body.ea-public .ea-step.active-step {
+    color: var(--ea-public-text);
+}
+
+body.ea-public .ea-step.active-step .ea-step-index {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
+}
+
+body.ea-public .ea-manage-bar {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1.25rem;
+    background: #fff7e6;
+    border-bottom: 1px solid #f3d19a;
+}
+
+body.ea-public .ea-manage-bar-danger {
+    background: #fdecec;
+    border-bottom-color: #f0b4b4;
+}
+
+body.ea-public .ea-booking-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+}
+
+body.ea-public .ea-booking-aside {
+    padding: 1.5rem 1.25rem;
+    border-right: 1px solid var(--ea-public-border);
+    background: #fbfcfd;
+}
+
+body.ea-public .ea-booking-kicker {
+    margin: 0 0 0.35rem;
+    color: var(--ea-public-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+body.ea-public .ea-booking-title {
+    font-size: 1.35rem;
+    line-height: 1.3;
+    margin: 0 0 1.25rem;
+}
+
+body.ea-public .ea-booking-meta {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+    color: var(--ea-public-muted);
+}
+
+body.ea-public .ea-booking-meta li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+}
+
+body.ea-public .ea-booking-meta i {
+    width: 1rem;
+    margin-top: 0.2rem;
+    color: var(--bs-primary);
+}
+
+body.ea-public .ea-service-description {
+    color: var(--ea-public-muted);
+    font-size: 0.92rem;
+}
+
+body.ea-public .ea-booking-main {
+    min-width: 0;
+}
+
+body.ea-public .ea-wizard-frame {
+    padding: 1.5rem 1.25rem 1.25rem;
+}
+
+body.ea-public .ea-wizard-frame .frame-title {
+    font-size: 1.35rem;
+    font-weight: 650;
+    margin: 0 0 1.25rem;
+}
+
+body.ea-public .ea-booking-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+body.ea-public .ea-schedule {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(220px, 280px);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+body.ea-public #select-date .flatpickr-calendar.inline {
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid var(--ea-public-border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 340px;
+}
+
+body.ea-public #select-date .flatpickr-days,
+body.ea-public #select-date .dayContainer {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+}
+
+body.ea-public .ea-slots-heading {
+    font-weight: 650;
+    margin: 0 0 0.75rem;
+}
+
+body.ea-public .ea-available-hours {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    max-height: 340px;
+    overflow: auto;
+    padding-right: 0.25rem;
+}
+
+body.ea-public #available-hours .available-hour {
+    width: 100%;
+    border: 1px solid var(--ea-public-border);
+    background: #fff;
+    color: var(--ea-public-text);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    font-weight: 600;
+}
+
+body.ea-public #available-hours .available-hour:hover,
+body.ea-public #available-hours .available-hour:focus-visible {
+    border-color: var(--bs-primary);
+    outline: 2px solid rgba(var(--bs-primary-rgb), 0.25);
+    outline-offset: 1px;
+}
+
+body.ea-public #available-hours .selected-hour {
+    background: var(--bs-primary) !important;
+    border-color: var(--bs-primary) !important;
+    color: #fff !important;
+}
+
+body.ea-public .ea-details-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+    gap: 1.25rem;
+}
+
+body.ea-public .ea-details-summary {
+    background: #f8fafc;
+    border: 1px solid var(--ea-public-border);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+body.ea-public .ea-summary-heading {
+    font-size: 1rem;
+    margin: 0 0 0.75rem;
+}
+
+body.ea-public .ea-command-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+body.ea-public .ea-command-buttons .btn {
+    min-width: 120px;
+}
+
+body.ea-public .ea-booking-footer {
+    border-top: 1px solid var(--ea-public-border);
+    padding: 0.9rem 1.25rem;
+}
+
+body.ea-public .ea-booking-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+body.ea-public .footer-options {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+body.ea-public .ea-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+}
+
+body.ea-public .ea-empty-state i {
+    font-size: 2.5rem;
+    color: var(--ea-public-muted);
+    margin-bottom: 1rem;
+}
+
+body.ea-public #message-frame {
+    width: min(560px, 100%);
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+body.ea-public #message-icon {
+    max-width: 96px;
+    height: auto;
+}
+
+body.ea-public .ea-account-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 0.75rem;
+}
+
+body.ea-public .ea-account-card {
+    width: min(460px, 100%);
+}
+
+body.ea-public .form-control,
+body.ea-public .form-select {
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+body.ea-public .btn:focus-visible,
+body.ea-public .form-control:focus-visible,
+body.ea-public .form-select:focus-visible,
+body.ea-public .form-check-input:focus-visible {
+    outline: 2px solid rgba(var(--bs-primary-rgb), 0.45);
+    outline-offset: 2px;
+}
+
+@media (max-width: 991.98px) {
+    body.ea-public .ea-booking-body,
+    body.ea-public .ea-schedule,
+    body.ea-public .ea-details-layout {
+        grid-template-columns: 1fr;
+    }
+
+    body.ea-public .ea-booking-aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--ea-public-border);
+    }
+
+    body.ea-public .ea-step-label {
+        display: none;
+    }
+
+    body.ea-public .ea-available-hours {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-height: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body.ea-public .ea-public-shell {
+        padding: 0;
+    }
+
+    body.ea-public .ea-booking-card,
+    body.ea-public #message-frame {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        box-shadow: none;
+    }
+
+    body.ea-public .ea-command-buttons {
+        flex-direction: column-reverse;
+    }
+
+    body.ea-public .ea-command-buttons .btn,
+    body.ea-public .ea-command-buttons form,
+    body.ea-public #book-appointment-submit {
+        width: 100%;
+    }
+}

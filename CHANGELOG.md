@@ -3,6 +3,12 @@
 This file contains the code changes that were introduced into each release (starting from v1.1.0) so that is easy for
 developers to maintain and readjust their custom modifications on the main project codebase.
 
+## [Unreleased]
+
+### Changed
+
+- The public booking page now uses a two-step flow: pick a date and time, then enter details and confirm, with a single service and provider selected automatically
+
 ## [1.6.1] - 2026-10-12
 
 ### Added

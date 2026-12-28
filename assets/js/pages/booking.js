@@ -12,9 +12,7 @@
 /**
  * Booking page.
  *
- * This module implements the functionality of the booking page
- *
- * Old Name: FrontendBook
+ * Public booking uses two steps: pick a date and time, then enter details and confirm.
  */
 App.Pages.Booking = (function () {
     const $selectDate = $('#select-date');
@@ -40,6 +38,8 @@ App.Pages.Booking = (function () {
     const $customField5 = $('#custom-field-5');
     const $displayBookingSelection = $('.display-booking-selection');
     const $rememberMe = $('#remember-me');
+    const $bookingChoices = $('#booking-choices');
+    const $providerChoice = $('#provider-choice');
     const tippy = window.tippy;
     const moment = window.moment;
 
@@ -64,10 +64,63 @@ App.Pages.Booking = (function () {
         return previousDateTimeMoment.isAfter(nextDateTimeMoment) ? -1 : 1;
     }
 
+    function showStep(stepIndex) {
+        $('.wizard-frame').attr('hidden', true).hide();
+        $('#wizard-frame-' + stepIndex)
+            .removeAttr('hidden')
+            .show();
+
+        $('.ea-step').removeClass('active-step').removeAttr('aria-current');
+        $('#step-' + stepIndex)
+            .addClass('active-step')
+            .attr('aria-current', 'step');
+
+        const scrollingElement = document.scrollingElement || document.body;
+        if (window.innerHeight < scrollingElement.scrollHeight) {
+            scrollingElement.scrollTop = 0;
+        }
+    }
+
+    function refreshSchedule() {
+        if (!$selectProvider.val() || !$selectService.val()) {
+            return;
+        }
+
+        const appointmentDate = manageMode ? App.Utils.UI.getDateTimePickerValue($selectDate) : null;
+        const selectedMoment = appointmentDate ? moment(appointmentDate) : moment();
+
+        App.Utils.UI.setDateTimePickerValue($selectDate, selectedMoment.toDate());
+
+        App.Http.Booking.getUnavailableDates(
+            $selectProvider.val(),
+            $selectService.val(),
+            selectedMoment.format('YYYY-MM-DD'),
+        );
+
+        if (appointmentDate) {
+            App.Http.Booking.getAvailableHours(selectedMoment.format('YYYY-MM-DD'));
+        }
+    }
+
+    function syncChoiceVisibility() {
+        const serviceCount = vars('available_services')?.length || 0;
+        const providerCount = $selectProvider.find('option').filter((index, option) => option.value).length;
+        const needsServiceChoice = serviceCount > 1;
+        const needsProviderChoice = providerCount > 1;
+
+        $bookingChoices.prop('hidden', !(needsServiceChoice || needsProviderChoice));
+        $selectService.closest('.ea-choice-field').prop('hidden', !needsServiceChoice);
+        $providerChoice.prop('hidden', !needsProviderChoice);
+    }
+
     /**
      * Initialize the module.
      */
     function initialize() {
+        if (!$selectService.length) {
+            return;
+        }
+
         if (Boolean(Number(vars('display_cookie_notice'))) && window?.cookieconsent) {
             cookieconsent.initialise({
                 palette: {
@@ -101,7 +154,6 @@ App.Pages.Booking = (function () {
 
         manageMode = vars('manage_mode');
 
-        // Initialize page's components (tooltips, date pickers etc).
         tippy('[data-tippy-content]');
 
         let monthTimeout;
@@ -116,7 +168,7 @@ App.Pages.Booking = (function () {
             },
 
             onMonthChange: (selectedDates, dateStr, instance) => {
-                $selectDate.parent().fadeTo(400, 0.3); // Change opacity during loading
+                $selectDate.parent().fadeTo(400, 0.3);
 
                 if (monthTimeout) {
                     clearTimeout(monthTimeout);
@@ -170,9 +222,8 @@ App.Pages.Booking = (function () {
 
         const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const isTimezoneSupported = $selectTimezone.find(`option[value="${browserTimezone}"]`).length > 0;
-        $selectTimezone.val(isTimezoneSupported ? browserTimezone : 'UTC');
+        $selectTimezone.val(isTimezoneSupported ? browserTimezone : vars('default_timezone') || 'UTC');
 
-        // Bind the event handlers (might not be necessary every time we use this class).
         addEventListeners();
 
         optimizeContactInfoDisplay();
@@ -185,31 +236,22 @@ App.Pages.Booking = (function () {
             $selectService.val(firstServiceId).trigger('change');
         }
 
-        // If the manage mode is true, the appointment data should be loaded by default.
         if (manageMode) {
             applyAppointmentData(vars('appointment_data'), vars('provider_data'), vars('customer_data'));
-
-            $('#wizard-frame-1')
-                .css({
-                    'visibility': 'visible',
-                    'display': 'none',
-                })
-                .fadeIn();
+            syncChoiceVisibility();
+            showStep(1);
         } else {
-            // Check if a specific service was selected (via URL parameter).
             const selectedServiceId = App.Utils.Url.queryParam('service');
 
             if (selectedServiceId && $selectService.find('option[value="' + selectedServiceId + '"]').length > 0) {
                 $selectService.val(selectedServiceId);
             }
 
-            $selectService.trigger('change'); // Load the available hours.
+            $selectService.trigger('change');
 
-            // Check if a specific provider was selected.
             const selectedProviderId = App.Utils.Url.queryParam('provider');
 
             if (selectedProviderId && $selectProvider.find('option[value="' + selectedProviderId + '"]').length === 0) {
-                // Select a service of this provider in order to make the provider available in the select box.
                 for (const index in vars('available_providers')) {
                     const provider = vars('available_providers')[index];
 
@@ -234,31 +276,11 @@ App.Pages.Booking = (function () {
                 if (!selectedProviderId) {
                     $selectProvider.val(vars('available_providers')[0].id).trigger('change');
                 }
-
-                $('.active-step').removeClass('active-step');
-                $('#step-2').addClass('active-step');
-                $('#wizard-frame-1').hide();
-                $('#wizard-frame-2').fadeIn();
-
-                $selectService.closest('.wizard-frame').find('.button-next').trigger('click');
-
-                $('#step-1').hide().removeClass('d-inline-block');
-
-                $(document).find('.button-back:first').css('visibility', 'hidden');
-
-                $('#steps .book-step:visible').each((index, bookStepEl) =>
-                    $(bookStepEl)
-                        .find('strong')
-                        .text(index + 1),
-                );
-            } else {
-                $('#wizard-frame-1')
-                    .css({
-                        'visibility': 'visible',
-                        'display': 'none',
-                    })
-                    .fadeIn();
             }
+
+            syncChoiceVisibility();
+            refreshSchedule();
+            showStep(1);
 
             prefillFromQueryParam('#first-name', 'first_name');
             prefillFromQueryParam('#last-name', 'last_name');
@@ -268,9 +290,10 @@ App.Pages.Booking = (function () {
             prefillFromQueryParam('#city', 'city');
             prefillFromQueryParam('#zip-code', 'zip');
 
-            // Initialize remember me after prefilling from query params
             initializeRememberMe();
         }
+
+        App.Pages.Booking.updateConfirmFrame();
     }
 
     function prefillFromQueryParam(field, param) {
@@ -287,11 +310,9 @@ App.Pages.Booking = (function () {
      * Remove empty columns and center elements if needed.
      */
     function optimizeContactInfoDisplay() {
-        // If a column has only one control shown then move the control to the other column.
-
-        const $firstCol = $('#wizard-frame-3 .field-col:first');
+        const $firstCol = $('#wizard-frame-2 .field-col:first');
         const $firstColControls = $firstCol.find('.form-control');
-        const $secondCol = $('#wizard-frame-3 .field-col:last');
+        const $secondCol = $('#wizard-frame-2 .field-col:last');
         const $secondColControls = $secondCol.find('.form-control');
 
         if ($firstColControls.length === 1 && $secondColControls.length > 1) {
@@ -306,9 +327,7 @@ App.Pages.Booking = (function () {
             });
         }
 
-        // Hide columns that do not have any controls displayed.
-
-        const $fieldCols = $(document).find('#wizard-frame-3 .field-col');
+        const $fieldCols = $(document).find('#wizard-frame-2 .field-col');
 
         $fieldCols.each((index, fieldColEl) => {
             const $fieldCol = $(fieldColEl);
@@ -334,9 +353,6 @@ App.Pages.Booking = (function () {
      * Add the page event listeners.
      */
     function addEventListeners() {
-        /**
-         * Event: Timezone "Changed"
-         */
         $selectTimezone.on('change', () => {
             const date = App.Utils.UI.getDateTimePickerValue($selectDate);
 
@@ -349,31 +365,21 @@ App.Pages.Booking = (function () {
             App.Pages.Booking.updateConfirmFrame();
         });
 
-        /**
-         * Event: Selected Provider "Changed"
-         *
-         * Whenever the provider changes the available appointment date - time periods must be updated.
-         */
         $selectProvider.on('change', () => {
             clearServiceAndProviderPrompt();
+
+            refreshSchedule();
 
             App.Pages.Booking.updateConfirmFrame();
         });
 
-        /**
-         * Event: Selected Service "Changed"
-         *
-         * When the user clicks on a service, its available providers should
-         * become visible.
-         */
         $selectService.on('change', (event) => {
             clearServiceAndProviderPrompt();
 
-            const $target = $(event.target);
             const serviceId = $selectService.val();
             const previousProviderId = $selectProvider.val();
 
-            $selectProvider.parent().prop('hidden', !Boolean(serviceId));
+            $providerChoice.prop('hidden', !Boolean(serviceId));
 
             $selectProvider.empty();
 
@@ -382,7 +388,6 @@ App.Pages.Booking = (function () {
             let previousProviderCanServe = false;
 
             vars('available_providers').forEach((provider) => {
-                // If the current provider is able to provide the selected service, add him to the list box.
                 const canServeService =
                     provider.services.filter((providerServiceId) => Number(providerServiceId) === Number(serviceId))
                         .length > 0;
@@ -398,19 +403,14 @@ App.Pages.Booking = (function () {
 
             const providerOptionCount = $selectProvider.find('option').length;
 
-            // Remove the "Please Select" option, if there is only one provider available
-
             if (providerOptionCount === 2) {
                 $selectProvider.find('option[value=""]').remove();
             }
-
-            // Add the "Any Provider" entry
 
             if (providerOptionCount > 2 && Boolean(Number(vars('display_any_provider')))) {
                 $(new Option(lang('any_provider'), 'any-provider')).insertAfter($selectProvider.find('option:first'));
             }
 
-            // Restore previous provider selection if they can serve the new service
             if (previousProviderId && previousProviderCanServe) {
                 $selectProvider.val(previousProviderId);
             } else if (
@@ -419,154 +419,77 @@ App.Pages.Booking = (function () {
                 Boolean(Number(vars('display_any_provider')))
             ) {
                 $selectProvider.val('any-provider');
+            } else if ($selectProvider.find('option').filter((index, option) => option.value).length === 1) {
+                $selectProvider.val($selectProvider.find('option').filter((index, option) => option.value).first().val());
             }
+
+            syncChoiceVisibility();
 
             App.Pages.Booking.updateConfirmFrame();
 
             App.Pages.Booking.updateServiceDescription(serviceId);
+
+            if ($selectProvider.val()) {
+                refreshSchedule();
+            }
         });
 
-        /**
-         * Event: Next Step Button "Clicked"
-         *
-         * This handler is triggered every time the user pressed the "next" button on the book wizard.
-         * Some special tasks might be performed, depending on the current wizard step.
-         */
         $('.button-next').on('click', (event) => {
             const $target = $(event.currentTarget);
 
-            // If we are on the first step and there is no provider selected do not continue with the next step.
-            if ($target.attr('data-step_index') === '1' && !$selectProvider.val()) {
-                if (!$selectService.val()) {
-                    $selectService.addClass('is-invalid');
-                } else {
-                    $selectProvider.addClass('is-invalid');
-                }
-
-                if (!$('#select-service-prompt').length) {
-                    $('<div/>', {
-                        'id': 'select-service-prompt',
-                        'class': 'text-danger mb-4',
-                        'text': lang('service_and_provider_missing'),
-                    }).appendTo('#wizard-frame-1 .frame-content .col');
-                }
-
-                return;
-            }
-
-            // If we are on the first step, fetch unavailable dates and available hours for step 2.
             if ($target.attr('data-step_index') === '1') {
-                // While in manage mode the appointment date must stay preselected, instead of resetting to today.
-                const appointmentDate = manageMode ? App.Utils.UI.getDateTimePickerValue($selectDate) : null;
+                if (!$selectService.val() || !$selectProvider.val()) {
+                    if (!$selectService.val()) {
+                        $selectService.addClass('is-invalid');
+                    } else {
+                        $selectProvider.addClass('is-invalid');
+                    }
 
-                const selectedMoment = appointmentDate ? moment(appointmentDate) : moment();
+                    if (!$('#select-service-prompt').length) {
+                        $('<div/>', {
+                            'id': 'select-service-prompt',
+                            'class': 'text-danger mb-3',
+                            'text': lang('service_and_provider_missing'),
+                        }).prependTo('#wizard-frame-1 .frame-container');
+                    }
 
-                App.Utils.UI.setDateTimePickerValue($selectDate, selectedMoment.toDate());
-
-                App.Http.Booking.getUnavailableDates(
-                    $selectProvider.val(),
-                    $selectService.val(),
-                    selectedMoment.format('YYYY-MM-DD'),
-                );
-
-                if (appointmentDate) {
-                    // The unavailable dates request will not refresh the hours while in manage mode.
-                    App.Http.Booking.getAvailableHours(selectedMoment.format('YYYY-MM-DD'));
+                    $bookingChoices.prop('hidden', false);
+                    return;
                 }
-            }
 
-            // If we are on the 2nd tab then the user should have an appointment hour selected.
-            if ($target.attr('data-step_index') === '2') {
                 if (!$('.selected-hour').length) {
                     if (!$('#select-hour-prompt').length) {
                         $('<div/>', {
                             'id': 'select-hour-prompt',
-                            'class': 'text-danger mb-4',
+                            'class': 'text-danger mb-3',
                             'text': lang('appointment_hour_missing'),
                         }).prependTo('#available-hours');
                     }
                     return;
                 }
-            }
 
-            // If we are on the 3rd tab then we will need to validate the user's input before proceeding to the next
-            // step.
-            if ($target.attr('data-step_index') === '3') {
-                if (!App.Pages.Booking.validateCustomerForm()) {
-                    return; // Validation failed, do not continue.
-                } else {
-                    App.Pages.Booking.updateConfirmFrame();
+                App.Pages.Booking.updateConfirmFrame();
 
-                    // Initialize ALTCHA widget if present
-                    if ($('#altcha-widget').length && App.Utils.Altcha) {
-                        App.Utils.Altcha.initialize('altcha-widget');
-                    }
+                if ($('#altcha-widget').length && App.Utils.Altcha) {
+                    App.Utils.Altcha.initialize('altcha-widget');
                 }
-            }
 
-            // Display the next step tab (uses jquery animation effect).
-            const nextTabIndex = parseInt($target.attr('data-step_index')) + 1;
-
-            // Update step indicator immediately
-            $('.active-step').removeClass('active-step');
-            $('#step-' + nextTabIndex).addClass('active-step');
-
-            $target
-                .parents()
-                .eq(1)
-                .fadeOut(() => {
-                    $('#wizard-frame-' + nextTabIndex).fadeIn();
-                });
-
-            // Scroll to the top of the page. On a small screen, especially on a mobile device, this is very useful.
-            const scrollingElement = document.scrollingElement || document.body;
-            if (window.innerHeight < scrollingElement.scrollHeight) {
-                scrollingElement.scrollTop = 0;
+                showStep(2);
             }
         });
 
-        /**
-         * Event: Back Step Button "Clicked"
-         *
-         * This handler is triggered every time the user pressed the "back" button on the
-         * book wizard.
-         */
-        $('.button-back').on('click', (event) => {
-            const prevTabIndex = parseInt($(event.currentTarget).attr('data-step_index')) - 1;
-
-            // Update step indicator immediately
-            $('.active-step').removeClass('active-step');
-            $('#step-' + prevTabIndex).addClass('active-step');
-
-            $(event.currentTarget)
-                .parents()
-                .eq(1)
-                .fadeOut(() => {
-                    $('#wizard-frame-' + prevTabIndex).fadeIn();
-                });
+        $('.button-back').on('click', () => {
+            showStep(1);
         });
 
-        /**
-         * Event: Available Hour "Click"
-         *
-         * Triggered whenever the user clicks on an available hour for his appointment.
-         */
         $availableHours.on('click', '.available-hour', (event) => {
-            $availableHours.find('.selected-hour').removeClass('selected-hour');
-            $(event.target).addClass('selected-hour');
+            $availableHours.find('.selected-hour').removeClass('selected-hour').attr('aria-pressed', 'false');
+            $(event.currentTarget).addClass('selected-hour').attr('aria-pressed', 'true');
+            $('#select-hour-prompt').remove();
             App.Pages.Booking.updateConfirmFrame();
         });
 
         if (manageMode) {
-            /**
-             * Event: Cancel Appointment Button "Click"
-             *
-             * When the user clicks the "Cancel" button this form is going to be submitted. We need
-             * the user to confirm this action because once the appointment is cancelled, it will be
-             * deleted from the database.
-             *
-             * @param {jQuery.Event} event
-             */
             $('#cancel-appointment').on('click', () => {
                 const $cancelAppointmentForm = $('#cancel-appointment-form');
 
@@ -634,15 +557,17 @@ App.Pages.Booking = (function () {
             });
         }
 
-        /**
-         * Event: Book Appointment Form "Submit"
-         *
-         * Before the form is submitted to the server we need to make sure that in the meantime the selected appointment
-         * date/time wasn't reserved by another customer or event.
-         *
-         * @param {jQuery.Event} event
-         */
+        $('#wizard-frame-2').on('input change', 'input, textarea, select', () => {
+            App.Pages.Booking.updateConfirmFrame();
+        });
+
         $bookAppointmentSubmit.on('click', () => {
+            if (!App.Pages.Booking.validateCustomerForm()) {
+                return;
+            }
+
+            App.Pages.Booking.updateConfirmFrame();
+
             const $acceptToTermsAndConditions = $('#accept-to-terms-and-conditions');
 
             $acceptToTermsAndConditions.removeClass('is-invalid');
@@ -664,9 +589,6 @@ App.Pages.Booking = (function () {
             App.Http.Booking.registerAppointment();
         });
 
-        /**
-         * Event: Refresh captcha image.
-         */
         $captchaTitle.on('click', 'button', () => {
             $('.captcha-image').attr('src', App.Utils.Url.siteUrl('captcha?' + Date.now()));
         });
@@ -685,37 +607,41 @@ App.Pages.Booking = (function () {
      * @return {Boolean} Returns the validation result.
      */
     function validateCustomerForm() {
-        $('#wizard-frame-3 .is-invalid').removeClass('is-invalid');
-        $('#wizard-frame-3 label.text-danger').removeClass('text-danger');
+        $('#wizard-frame-2 .is-invalid').removeClass('is-invalid');
+        $('#wizard-frame-2 label.text-danger').removeClass('text-danger');
+        $('#form-message').attr('hidden', true).text('');
 
-        // Validate required fields.
         let missingRequiredField = false;
 
-        $('.required').each((index, requiredField) => {
-            if (!$(requiredField).val()) {
-                $(requiredField).addClass('is-invalid');
+        $('#wizard-frame-2 .required').each((index, requiredField) => {
+            const $field = $(requiredField);
+
+            if ($field.is(':checkbox')) {
+                return;
+            }
+
+            if (!$field.val()) {
+                $field.addClass('is-invalid');
                 missingRequiredField = true;
             }
         });
 
         if (missingRequiredField) {
-            $('#form-message').text(lang('fields_are_required'));
+            $('#form-message').removeAttr('hidden').text(lang('fields_are_required'));
             return false;
         }
 
-        // Validate email address.
         if ($email.val() && !App.Utils.Validation.email($email.val())) {
             $email.addClass('is-invalid');
-            $('#form-message').text(lang('invalid_email'));
+            $('#form-message').removeAttr('hidden').text(lang('invalid_email'));
             return false;
         }
 
-        // Validate phone number.
         const phoneNumber = $phoneNumber.val();
 
         if (phoneNumber && !App.Utils.Validation.phone(phoneNumber)) {
             $phoneNumber.addClass('is-invalid');
-            $('#form-message').text(lang('invalid_phone'));
+            $('#form-message').removeAttr('hidden').text(lang('invalid_phone'));
             return false;
         }
 
@@ -730,7 +656,7 @@ App.Pages.Booking = (function () {
         const serviceId = $selectService.val();
         const providerId = $selectProvider.val();
 
-        $displayBookingSelection.text(`${lang('service')} │ ${lang('provider')}`); // Notice: "│" is a custom ASCII char
+        $displayBookingSelection.text(`${lang('service')} │ ${lang('provider')}`);
 
         const serviceOptionText = serviceId ? $selectService.find('option:selected').text() : lang('service');
         const providerOptionText = providerId ? $selectProvider.find('option:selected').text() : lang('provider');
@@ -739,18 +665,24 @@ App.Pages.Booking = (function () {
             $displayBookingSelection.text(`${serviceOptionText} │ ${providerOptionText}`);
         }
 
-        if (!$availableHours.find('.selected-hour').text()) {
-            return; // No time is selected, skip the rest of this function...
-        }
-
-        // Render the appointment details
+        const timezoneOptionText = $selectTimezone.find('option:selected').text() || lang('timezone');
+        $('#booking-summary-timezone').text(timezoneOptionText);
 
         const service = vars('available_services').find(
             (availableService) => Number(availableService.id) === Number(serviceId),
         );
 
+        if (service?.duration) {
+            $('#booking-summary-duration').text(`${service.duration} ${lang('minutes')}`);
+        }
+
+        if (!$availableHours.find('.selected-hour').text()) {
+            $('#booking-summary-datetime').text(lang('appointment_date_and_time'));
+            return;
+        }
+
         if (!service) {
-            return; // Service was not found
+            return;
         }
 
         const selectedDateObject = App.Utils.UI.getDateTimePickerValue($selectDate);
@@ -767,36 +699,34 @@ App.Pages.Booking = (function () {
                 selectedTime;
         }
 
-        const timezoneOptionText = $selectTimezone.find('option:selected').text();
+        $('#booking-summary-datetime').text(formattedSelectedDate);
 
         $('#appointment-details').html(`
             <div>
-                <div class="mb-2 fw-bold fs-3">
+                <div class="mb-2 fw-semibold">
                     ${App.Utils.String.escapeHtml(serviceOptionText)}
-                </div> 
-                <div class="mb-2 fw-bold text-muted">
+                </div>
+                <div class="mb-2 text-muted">
                     ${App.Utils.String.escapeHtml(providerOptionText)}
                 </div>
                 <div class="mb-2">
-                    <i class="fas fa-calendar-day me-2"></i>
+                    <i class="fas fa-calendar-day me-2" aria-hidden="true"></i>
                     ${formattedSelectedDate}
-                </div> 
+                </div>
                 <div class="mb-2">
-                    <i class="fas fa-clock me-2"></i>
+                    <i class="fas fa-clock me-2" aria-hidden="true"></i>
                     ${service.duration} ${lang('minutes')}
                 </div>
                 <div class="mb-2">
-                    <i class="fas fa-globe me-2"></i>
+                    <i class="fas fa-globe me-2" aria-hidden="true"></i>
                     ${App.Utils.String.escapeHtml(timezoneOptionText)}
-                </div> 
+                </div>
                 <div class="mb-2" ${!Number(service.price) ? 'hidden' : ''}>
-                    <i class="fas fa-cash-register me-2"></i>
+                    <i class="fas fa-cash-register me-2" aria-hidden="true"></i>
                     ${Number(service.price).toFixed(2)} ${App.Utils.String.escapeHtml(service.currency)}
                 </div>
-            </div>     
+            </div>
         `);
-
-        // Render the customer information
 
         const firstName = App.Utils.String.escapeHtml($firstName.val());
         const lastName = App.Utils.String.escapeHtml($lastName.val());
@@ -819,10 +749,10 @@ App.Pages.Booking = (function () {
 
         $('#customer-details').html(`
             <div>
-                <div class="mb-2 fw-bold fs-3">
+                <div class="mb-2 fw-semibold">
                     ${lang('contact_info')}
                 </div>
-                <div class="mb-2 fw-bold text-muted" ${!fullName ? 'hidden' : ''}>
+                <div class="mb-2 text-muted" ${!fullName ? 'hidden' : ''}>
                     ${fullName}
                 </div>
                 <div class="mb-2" ${!email ? 'hidden' : ''}>
@@ -839,8 +769,6 @@ App.Pages.Booking = (function () {
                 </div>
             </div>
         `);
-
-        // Update appointment form data for submission to server when the user confirms the appointment.
 
         const data = {};
 
@@ -887,22 +815,18 @@ App.Pages.Booking = (function () {
     /**
      * This method calculates the end datetime of the current appointment.
      *
-     * End datetime is depending on the service and start datetime fields.
-     *
      * @return {String} Returns the end datetime in string format.
      */
     function calculateEndDatetime() {
-        // Find selected service duration.
         const serviceId = $selectService.val();
 
         const service = vars('available_services').find(
             (availableService) => Number(availableService.id) === Number(serviceId),
         );
 
-        // Add the duration to the start datetime.
         const selectedDate = moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD');
 
-        const selectedHour = $('.selected-hour').data('value'); // HH:mm
+        const selectedHour = $('.selected-hour').data('value');
 
         const startMoment = moment(selectedDate + ' ' + selectedHour);
 
@@ -929,16 +853,12 @@ App.Pages.Booking = (function () {
      */
     function applyAppointmentData(appointment, provider, customer) {
         try {
-            // Select Service & Provider
             $selectService.val(appointment.id_services).trigger('change');
             $selectProvider.val(appointment.id_users_provider);
 
-            // Set Appointment Date
             const startMoment = moment(appointment.start_datetime);
             App.Utils.UI.setDateTimePickerValue($selectDate, startMoment.toDate());
             App.Http.Booking.getAvailableHours(startMoment.format('YYYY-MM-DD'));
-
-            // Update unavailable dates while in manage mode
 
             App.Http.Booking.getUnavailableDates(
                 appointment.id_users_provider,
@@ -946,7 +866,6 @@ App.Pages.Booking = (function () {
                 startMoment.format('YYYY-MM-DD'),
             );
 
-            // Apply Customer's Data
             $lastName.val(customer.last_name);
             $firstName.val(customer.first_name);
             $email.val(customer.email);
@@ -977,10 +896,6 @@ App.Pages.Booking = (function () {
     /**
      * Update the service description and information.
      *
-     * This method updates the HTML content with a brief description of the
-     * user selected service (only if available in db). This is useful for the
-     * customers upon selecting the correct service.
-     *
      * @param {Number} serviceId The selected service record id.
      */
     function updateServiceDescription(serviceId) {
@@ -993,19 +908,15 @@ App.Pages.Booking = (function () {
         );
 
         if (!service) {
-            return; // Service not found
+            return;
         }
-
-        // Render the additional service information
 
         const additionalInfoParts = [];
 
-        if (service.duration) {
-            additionalInfoParts.push(`${lang('duration')}: ${service.duration} ${lang('minutes')}`);
-        }
-
         if (Number(service.price) > 0) {
-            additionalInfoParts.push(`${lang('price')}: ${Number(service.price).toFixed(2)} ${App.Utils.String.escapeHtml(service.currency)}`);
+            additionalInfoParts.push(
+                `${lang('price')}: ${Number(service.price).toFixed(2)} ${App.Utils.String.escapeHtml(service.currency)}`,
+            );
         }
 
         if (service.location) {
@@ -1014,13 +925,11 @@ App.Pages.Booking = (function () {
 
         if (additionalInfoParts.length) {
             $(`
-                <div class="mb-2 fst-italic">
+                <div class="mb-2">
                     ${additionalInfoParts.join(', ')}
                 </div>
             `).appendTo($serviceDescription);
         }
-
-        // Render the service description
 
         if (service.description?.length) {
             const escapedDescription = App.Utils.String.escapeHtml(service.description);
@@ -1028,16 +937,13 @@ App.Pages.Booking = (function () {
             const multiLineDescription = escapedDescription.replaceAll('\n', '<br/>');
 
             $(`
-                <div class="text-muted">
+                <div>
                     ${multiLineDescription}
                 </div>
             `).appendTo($serviceDescription);
         }
     }
 
-    /**
-     * Save customer information to localStorage.
-     */
     function saveCustomerInfo() {
         const customerInfo = {
             firstName: $firstName.val(),
@@ -1062,10 +968,6 @@ App.Pages.Booking = (function () {
         }
     }
 
-    /**
-     * Load customer information from localStorage.
-     * GET parameters have priority over stored values.
-     */
     function loadCustomerInfo() {
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
@@ -1076,15 +978,12 @@ App.Pages.Booking = (function () {
 
             const customerInfo = JSON.parse(stored);
 
-            // Restore remember me checkbox state
             if (customerInfo.rememberMe) {
                 $rememberMe.prop('checked', true);
             }
 
-            // Get URL parameters
             const urlParams = new URLSearchParams(window.location.search);
 
-            // Only populate fields that don't have GET params and are empty
             if (!urlParams.has('first_name') && !$firstName.val()) {
                 $firstName.val(customerInfo.firstName || '');
             }
@@ -1126,9 +1025,6 @@ App.Pages.Booking = (function () {
         }
     }
 
-    /**
-     * Clear customer information from localStorage.
-     */
     function clearCustomerInfo() {
         try {
             localStorage.removeItem(STORAGE_KEY);
@@ -1137,19 +1033,13 @@ App.Pages.Booking = (function () {
         }
     }
 
-    /**
-     * Initialize the remember me functionality.
-     */
     function initializeRememberMe() {
-        // Skip if in manage mode (checkbox not present, use appointment data)
         if (manageMode || !$rememberMe.length) {
             return;
         }
 
-        // Load stored customer info on page load
         loadCustomerInfo();
 
-        // Handle remember me checkbox change
         $rememberMe.on('change', function () {
             if ($(this).prop('checked')) {
                 saveCustomerInfo();
@@ -1158,7 +1048,6 @@ App.Pages.Booking = (function () {
             }
         });
 
-        // Save customer info before form submission if remember me is checked
         $bookAppointmentSubmit.on('click', function () {
             if ($rememberMe.prop('checked')) {
                 saveCustomerInfo();

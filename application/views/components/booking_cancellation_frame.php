@@ -9,7 +9,7 @@
 ?>
 
 <?php if ($manage_mode): ?>
-    <div id="cancel-appointment-frame" class="booking-header-bar d-flex gap-3 justify-content-between align-items-center py-2 px-3 m-0 bg-warning-subtle">
+    <div id="cancel-appointment-frame" class="booking-header-bar ea-manage-bar">
         <div class="flex-fill">
             <small><?= lang('cancel_appointment_hint') ?></small>
         </div>
@@ -19,21 +19,21 @@
 
                 <input id="hidden-cancellation-reason" name="cancellation_reason" type="hidden">
 
-                <button id="cancel-appointment" class="btn btn-warning btn-sm text-nowrap">
-                    <i class="fas fa-trash me-2"></i>
+                <button type="button" id="cancel-appointment" class="btn btn-warning btn-sm text-nowrap">
+                    <i class="fas fa-trash me-2" aria-hidden="true"></i>
                     <?= lang('cancel_appointment_title') ?>
                 </button>
             </form>
         </div>
     </div>
     <?php if ($display_delete_personal_information): ?>
-        <div class="booking-header-bar d-flex gap-3 justify-content-between align-items-center py-2 px-3 m-0 bg-danger-subtle">
+        <div class="booking-header-bar ea-manage-bar ea-manage-bar-danger">
             <div class="flex-fill">
                 <small><?= lang('delete_personal_information_hint') ?></small>
             </div>
             <div class="text-end">
-                <button id="delete-personal-information" class="btn btn-danger btn-sm text-nowrap">
-                    <i class="fas fa-trash me-2"></i>
+                <button type="button" id="delete-personal-information" class="btn btn-danger btn-sm text-nowrap">
+                    <i class="fas fa-trash me-2" aria-hidden="true"></i>
                     <?= lang('delete') ?>
                 </button>
             </div>

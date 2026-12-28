@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#35A768">
     <meta name="google" content="notranslate">
 
@@ -18,14 +18,15 @@
         'assets/css/themes/' . html_escape(setting('theme', 'default')) . '.css',
     ) ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php slot('styles'); ?>
 </head>
-<body>
+<body class="ea-public">
 
-<div class="d-flex align-items-center justify-content-center min-vh-100">
+<div class="ea-account-wrap">
 
-    <div class="card w-100 shadow-sm min-vh-mobile" style="max-width: 500px;">
+    <div class="card ea-account-card shadow-sm min-vh-mobile">
         <div class="card-body p-5">
             <?php slot('content'); ?>
         </div>
