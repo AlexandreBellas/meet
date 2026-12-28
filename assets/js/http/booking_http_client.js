@@ -115,7 +115,9 @@ App.Http.Booking = (function () {
 
                     $availableHours.append(
                         $('<button/>', {
+                            'type': 'button',
                             'class': 'btn btn-outline-secondary w-100 shadow-none available-hour',
+                            'aria-pressed': 'false',
                             'data': {
                                 'value': availableHour,
                             },
@@ -134,10 +136,11 @@ App.Http.Booking = (function () {
                                 $(availableHourEl).data('value') ===
                                 moment(vars('appointment_data').start_datetime).format('HH:mm'),
                         )
-                        .addClass('selected-hour');
+                        .addClass('selected-hour')
+                        .attr('aria-pressed', 'true');
                 } else {
                     // Set the first available hour as the default selection.
-                    $('.available-hour:eq(0)').addClass('selected-hour');
+                    $('.available-hour:eq(0)').addClass('selected-hour').attr('aria-pressed', 'true');
                 }
 
                 App.Pages.Booking.updateConfirmFrame();

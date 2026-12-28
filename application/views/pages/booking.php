@@ -16,42 +16,62 @@
     'display_delete_personal_information' => vars('display_delete_personal_information'),
 ]); ?>
 
-<!-- Select Service & Provider -->
+<div class="ea-booking-body">
+    <aside class="ea-booking-aside" aria-label="<?= e(vars('company_name')) ?>">
+        <p class="ea-booking-kicker"><?= e(vars('company_name')) ?></p>
+        <h1 class="ea-booking-title display-booking-selection">
+            <?= lang('service') ?> │ <?= lang('provider') ?>
+        </h1>
+        <ul class="ea-booking-meta">
+            <li>
+                <i class="fas fa-clock" aria-hidden="true"></i>
+                <span id="booking-summary-duration">—</span>
+            </li>
+            <li>
+                <i class="fas fa-calendar-day" aria-hidden="true"></i>
+                <span id="booking-summary-datetime"><?= lang('appointment_date_and_time') ?></span>
+            </li>
+            <li>
+                <i class="fas fa-globe" aria-hidden="true"></i>
+                <span id="booking-summary-timezone"><?= lang('timezone') ?></span>
+            </li>
+        </ul>
+        <div id="service-description" class="ea-service-description"></div>
+    </aside>
 
-<?php component('booking_type_step', ['available_services' => vars('available_services')]); ?>
+    <div class="ea-booking-main">
+        <!-- Step 1: choices (when needed) + date and time -->
 
-<!-- Pick An Appointment Date -->
+        <?php component('booking_time_step', [
+            'available_services' => vars('available_services'),
+            'grouped_timezones' => vars('grouped_timezones'),
+        ]); ?>
 
-<?php component('booking_time_step', ['grouped_timezones' => vars('grouped_timezones')]); ?>
+        <!-- Step 2: details and confirmation -->
 
-<!-- Enter Customer Information -->
-
-<?php component('booking_info_step', [
-    'display_first_name' => vars('display_first_name'),
-    'require_first_name' => vars('require_first_name'),
-    'display_last_name' => vars('display_last_name'),
-    'require_last_name' => vars('require_last_name'),
-    'display_email' => vars('display_email'),
-    'require_email' => vars('require_email'),
-    'display_phone_number' => vars('display_phone_number'),
-    'require_phone_number' => vars('require_phone_number'),
-    'display_address' => vars('display_address'),
-    'require_address' => vars('require_address'),
-    'display_city' => vars('display_city'),
-    'require_city' => vars('require_city'),
-    'display_zip_code' => vars('display_zip_code'),
-    'require_zip_code' => vars('require_zip_code'),
-    'display_notes' => vars('display_notes'),
-    'require_notes' => vars('require_notes'),
-]); ?>
-
-<!-- Appointment Data Confirmation -->
-
-<?php component('booking_final_step', [
-    'manage_mode' => vars('manage_mode'),
-    'display_terms_and_conditions' => vars('display_terms_and_conditions'),
-    'display_privacy_policy' => vars('display_privacy_policy'),
-]); ?>
+        <?php component('booking_info_step', [
+            'manage_mode' => vars('manage_mode'),
+            'display_first_name' => vars('display_first_name'),
+            'require_first_name' => vars('require_first_name'),
+            'display_last_name' => vars('display_last_name'),
+            'require_last_name' => vars('require_last_name'),
+            'display_email' => vars('display_email'),
+            'require_email' => vars('require_email'),
+            'display_phone_number' => vars('display_phone_number'),
+            'require_phone_number' => vars('require_phone_number'),
+            'display_address' => vars('display_address'),
+            'require_address' => vars('require_address'),
+            'display_city' => vars('display_city'),
+            'require_city' => vars('require_city'),
+            'display_zip_code' => vars('display_zip_code'),
+            'require_zip_code' => vars('require_zip_code'),
+            'display_notes' => vars('display_notes'),
+            'require_notes' => vars('require_notes'),
+            'display_terms_and_conditions' => vars('display_terms_and_conditions'),
+            'display_privacy_policy' => vars('display_privacy_policy'),
+        ]); ?>
+    </div>
+</div>
 
 <?php endif; ?>
 

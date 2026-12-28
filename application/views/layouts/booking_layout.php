@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#35A768">
     <meta name="google" content="notranslate">
 
@@ -27,17 +27,18 @@
         'assets/css/themes/' . html_escape(vars('theme')) . '.css',
     ) ?>">
     <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/general.css') ?>">
-    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/frontend.css') ?>">
+    <link rel="stylesheet" type="text/css" href="<?= asset_url('assets/css/public.css') ?>">
 
     <?php component('company_color_style', ['company_color' => vars('company_color')]); ?>
 
     <?php slot('styles'); ?>
 </head>
 
-<body>
-<div id="main" class="container min-vh-100">
-    <div class="row wrapper min-vh-100 justify-content-center align-items-center py-0 py-md-3">
-        <div id="book-appointment-wizard" class="col-12 col-lg-10 col-xl-8 col-xxl-7 bg-body overflow-hidden p-0 my-auto">
+<body class="ea-public">
+<a class="ea-skip-link" href="#book-appointment-wizard"><?= lang('appointment_date_and_time') ?></a>
+<div id="main" class="ea-public-shell">
+    <div class="ea-public-stage">
+        <div id="book-appointment-wizard" class="ea-booking-card">
 
             <?php component('booking_header', [
                 'company_name' => vars('company_name'),
