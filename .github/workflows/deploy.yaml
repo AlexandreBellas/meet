@@ -94,6 +94,11 @@ jobs:
           test -f deploy-package/config.php
           test -f deploy-package/index.php
           test -f deploy-package/assets/css/public.css
+          test -f deploy-package/assets/img/favicon.svg
+          test -f deploy-package/assets/img/favicon.ico
+          test -f deploy-package/assets/img/apple-touch-icon.png
+          test -f deploy-package/favicon.ico
+          test -f deploy-package/apple-touch-icon.png
           mkdir -p deploy-package/storage/backups deploy-package/storage/cache deploy-package/storage/logs deploy-package/storage/sessions deploy-package/storage/uploads
           cp storage/.htaccess storage/index.html deploy-package/storage/
           for dir in backups cache logs sessions uploads; do
