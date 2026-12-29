@@ -7,9 +7,11 @@
     <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
+    <meta property="og:title" content="Meet Alexandre Batistella"/>
+
     <?php slot('meta'); ?>
 
-    <title><?= vars('page_title') ?> | Easy!Appointments</title>
+    <title>Meet Alexandre Batistella</title>
 
     <link rel="icon" type="image/svg+xml" href="<?= asset_url('assets/img/favicon.svg') ?>">
     <link rel="icon" type="image/x-icon" href="<?= asset_url('assets/img/favicon.ico') ?>">
