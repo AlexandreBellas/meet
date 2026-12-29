@@ -23,6 +23,7 @@ class Services extends EA_Controller
     public array $allowed_service_fields = [
         'id',
         'name',
+        'slug',
         'duration',
         'price',
         'currency',
@@ -38,6 +39,7 @@ class Services extends EA_Controller
     public array $optional_service_fields = [
         'id_service_categories' => null,
         'providers' => [],
+        'slug' => null,
     ];
 
     /**
@@ -48,6 +50,7 @@ class Services extends EA_Controller
         parent::__construct();
 
         $this->load->model('services_model');
+        $this->load->library('meeting_labels');
         $this->load->model('providers_model');
         $this->load->model('roles_model');
 
@@ -89,6 +92,7 @@ class Services extends EA_Controller
             'role_slug' => $role_slug,
             'event_minimum_duration' => EVENT_MINIMUM_DURATION,
             'providers' => filter_sensitive_users_data($providers),
+            'reserved_meeting_labels' => $this->meeting_labels->reserved_labels(),
         ]);
 
         html_vars([

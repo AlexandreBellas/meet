@@ -84,4 +84,44 @@ class MeetingLabelsTest extends TestCase
         $this->assertNotNull($match);
         $this->assertSame(2, $match['id']);
     }
+
+    public function testExplicitLabelIsIndependentFromTheDisplayTitle(): void
+    {
+        $services = [
+            ['id' => 1, 'name' => 'Meeting with Alexandre', 'slug' => '30min'],
+        ];
+
+        $match = $this->labels->find_service($services, '30min');
+
+        $this->assertNotNull($match);
+        $this->assertSame('Meeting with Alexandre', $match['name']);
+        $this->assertNull($this->labels->find_service($services, 'meeting-with-alexandre'));
+    }
+
+    public function testEmptyLabelFallsBackToTheSlugifiedName(): void
+    {
+        $services = [
+            ['id' => 1, 'name' => '30 Min', 'slug' => ''],
+        ];
+
+        $match = $this->labels->find_service($services, '30-min');
+
+        $this->assertNotNull($match);
+        $this->assertSame(1, $match['id']);
+    }
+
+    public function testAdminRejectsInvalidReservedAndDuplicateLabels(): void
+    {
+        $services = [
+            ['id' => 1, 'name' => 'Meeting with Alexandre', 'slug' => '30min'],
+            ['id' => 2, 'name' => '60min', 'slug' => ''],
+        ];
+
+        $this->assertSame('invalid', $this->labels->admin_label_error('30 Min', $services));
+        $this->assertSame('reserved', $this->labels->admin_label_error('login', $services));
+        $this->assertSame('duplicate', $this->labels->admin_label_error('30min', $services));
+        $this->assertSame('duplicate', $this->labels->admin_label_error('60min', $services));
+        $this->assertNull($this->labels->admin_label_error('30min', $services, 1));
+        $this->assertNull($this->labels->admin_label_error('', $services));
+    }
 }

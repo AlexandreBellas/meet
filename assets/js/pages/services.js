@@ -18,6 +18,7 @@ App.Pages.Services = (function () {
     const $services = $('#services');
     const $id = $('#id');
     const $name = $('#name');
+    const $slug = $('#slug');
     const $duration = $('#duration');
     const $price = $('#price');
     const $currency = $('#currency');
@@ -151,6 +152,7 @@ App.Pages.Services = (function () {
         $services.on('click', '#save-service', () => {
             const service = {
                 name: $name.val(),
+                slug: $slug.val(),
                 duration: $duration.val(),
                 price: $price.val(),
                 currency: $currency.val(),
@@ -244,13 +246,23 @@ App.Pages.Services = (function () {
      * then the update operation is going to be executed.
      */
     function save(service) {
-        App.Http.Services.save(service).then((response) => {
-            App.Layouts.Backend.displayNotification(lang('service_saved'));
-            App.Pages.Services.resetForm();
-            $('#services-page').removeClass('editing');
-            $filterServices.find('.key').val('');
-            App.Pages.Services.filter('', response.id, true);
-        });
+        App.Http.Services.save(service)
+            .then((response) => {
+                App.Layouts.Backend.displayNotification(lang('service_saved'));
+                App.Pages.Services.resetForm();
+                $('#services-page').removeClass('editing');
+                $filterServices.find('.key').val('');
+                App.Pages.Services.filter('', response.id, true);
+            })
+            .fail((xhr) => {
+                const message = xhr.responseJSON?.message || lang('invalid_url_label');
+
+                if (String(message).toLowerCase().includes('url label')) {
+                    $slug.addClass('is-invalid');
+                }
+
+                $services.find('.form-message').addClass('alert-danger').text(message).show();
+            });
     }
 
     /**
@@ -315,6 +327,39 @@ App.Pages.Services = (function () {
                 throw new Error(lang('invalid_attendants_number'));
             }
 
+            const slug = String($slug.val() || '').trim();
+
+            if (slug !== '') {
+                if (!/^[a-z0-9-]{1,64}$/.test(slug)) {
+                    $slug.addClass('is-invalid');
+                    throw new Error(lang('invalid_url_label'));
+                }
+
+                if ((vars('reserved_meeting_labels') || []).includes(slug)) {
+                    $slug.addClass('is-invalid');
+                    throw new Error(lang('url_label_reserved'));
+                }
+
+                const duplicate = Object.values(filterResults).some((service) => {
+                    if (String(service.id) === String($id.val())) {
+                        return false;
+                    }
+
+                    const otherSlug = String(service.slug || '').trim();
+                    const otherLabel = otherSlug || String(service.name || '')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '');
+
+                    return otherSlug === slug || otherLabel === slug;
+                });
+
+                if (duplicate) {
+                    $slug.addClass('is-invalid');
+                    throw new Error(lang('url_label_taken'));
+                }
+            }
+
             return true;
         } catch (error) {
             $services.find('.form-message').addClass('alert-danger').text(error.message).show();
@@ -358,6 +403,7 @@ App.Pages.Services = (function () {
     function display(service) {
         $id.val(service.id);
         $name.val(service.name);
+        $slug.val(service.slug || '');
         $duration.val(service.duration);
         $price.val(service.price);
         $currency.val(service.currency);
