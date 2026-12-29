@@ -73,6 +73,21 @@ fi
 command -v unzip >/dev/null 2>&1 || reject "unzip is not available."
 command -v rsync >/dev/null 2>&1 || reject "rsync is not available."
 
+php_bin=${PHP_BIN-}
+if [ -z "$php_bin" ]; then
+  php_bin=/opt/alt/php83/usr/bin/php
+fi
+case $php_bin in
+  /[A-Za-z0-9._/-]*) ;;
+  *) reject "PHP_BIN is not an absolute path with safe characters." ;;
+esac
+case $php_bin in
+  *..*) reject "PHP_BIN must not contain .." ;;
+esac
+if [ ! -x "$php_bin" ]; then
+  reject "PHP binary is not executable."
+fi
+
 # Drop any zip that an older deploy left in the document root.
 if [ -d "$remote" ]; then
   find "$remote" -maxdepth 1 -type f -name 'meet-*.zip' -delete
@@ -175,5 +190,18 @@ if [ ! -f "$remote/config.php" ]; then
   reject "config.php is missing after the swap."
 fi
 chmod 640 "$remote/config.php"
+
+echo "Running database migrations."
+cd "$remote"
+set +e
+migrate_output=$("$php_bin" index.php console migrate 2>&1)
+migrate_status=$?
+set -e
+if [ -n "$migrate_output" ]; then
+  printf '%s\n' "$migrate_output"
+fi
+if [ "$migrate_status" -ne 0 ]; then
+  reject "Database migration failed."
+fi
 
 echo "Deployed archive."
