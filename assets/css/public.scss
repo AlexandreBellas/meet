@@ -670,7 +670,11 @@ body.ea-public .ea-available-hours {
     gap: 0.6rem;
     max-height: 430px;
     overflow: auto;
-    padding-right: 0.2rem;
+    /* The slot outline is 2px with a 1px offset, so 4px of inner space keeps
+       the hover and focus ring inside the scroll box. The negative margin
+       keeps the slots aligned with the Select Time heading. */
+    padding: 4px;
+    margin: -4px;
 }
 
 body.ea-public .ea-slot-row {
