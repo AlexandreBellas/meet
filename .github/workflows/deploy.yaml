@@ -111,3 +111,6 @@ jobs:
           remote_dir: ${{ secrets.FTP_REMOTE_DIR || './' }}
           delete: 'true'
           exclude: 'storage/sessions/ea_session*, storage/logs/log-*, storage/cache/HTML, storage/cache/rate_limit*, storage/backups/*.sql, storage/backups/*.zip, storage/backups/*.gz, storage/uploads/*'
+          # Require FTPS. Certificate and hostname checks stay at the action defaults.
+          # FTP_SERVER must be the hPanel hostname (e.g. srvNNNN.hstgr.io): the cert is for *.hstgr.io.
+          lftp_settings: 'set ftp:ssl-force true; set ftp:ssl-protect-data true;'
