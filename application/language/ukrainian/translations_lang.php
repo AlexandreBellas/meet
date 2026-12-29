@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Ukrainian
 $lang['page_title'] = 'Запис на прийом з';
+$lang['page_title_meet_person'] = 'Зустріч із %s';
 $lang['service_and_provider'] = 'Послуга та Провайдер';
 $lang['select_service'] = 'Виберіть послугу';
 $lang['select_provider'] = 'Виберіть провайдера';

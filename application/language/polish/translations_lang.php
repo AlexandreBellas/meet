@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Polish
 $lang['page_title'] = 'Zamów wizytę';
+$lang['page_title_meet_person'] = 'Spotkanie z %s';
 $lang['service_and_provider'] = 'Wybierz Zabieg i Personel';
 $lang['select_service'] = 'Wybierz zabieg:';
 $lang['select_provider'] = 'Wybierz personel';

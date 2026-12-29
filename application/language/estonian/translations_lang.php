@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Estonian
 $lang['page_title'] = 'Broneeri aeg';
+$lang['page_title_meet_person'] = 'Kohtumine: %s';
 $lang['service_and_provider'] = 'Vali teenus ja isik';
 $lang['select_service'] = 'Vali teenus';
 $lang['select_provider'] = 'Vali isik';

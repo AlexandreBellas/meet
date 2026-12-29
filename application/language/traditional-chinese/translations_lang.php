@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // English
 $lang['page_title'] = '預約';
+$lang['page_title_meet_person'] = '與 %s 會面';
 $lang['service_and_provider'] = '服務與提供者';
 $lang['select_service'] = '選擇服務';
 $lang['select_provider'] = '選擇提供者';

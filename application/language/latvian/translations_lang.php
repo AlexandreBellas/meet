@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Latvian
 $lang['page_title'] = 'Pierakstīties uz tikšanos ar';
+$lang['page_title_meet_person'] = 'Tikšanās ar %s';
 $lang['service_and_provider'] = 'Pakalpojums un pakalpojumu sniedzējs';
 $lang['select_service'] = 'Izvēlieties pakalpojumu';
 $lang['select_provider'] = 'Izvēlieties pakalpojumu sniedzēju';

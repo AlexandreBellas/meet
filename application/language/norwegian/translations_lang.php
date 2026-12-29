@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Norwegian
 $lang['page_title'] = 'Bestill avtale med';
+$lang['page_title_meet_person'] = 'Møte med %s';
 $lang['service_and_provider'] = 'Tjeneste & Leverandør';
 $lang['select_service'] = 'Velg Tjeneste';
 $lang['select_provider'] = 'Velg Leverandør';

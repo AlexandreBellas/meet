@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Spanish
 $lang['page_title'] = 'Agendar una cita con';
+$lang['page_title_meet_person'] = 'Reunión con %s';
 $lang['service_and_provider'] = 'Seleccione Servicio y Proveedor';
 $lang['select_service'] = 'Seleccione Servicio';
 $lang['select_provider'] = 'Seleccione Proveedor';

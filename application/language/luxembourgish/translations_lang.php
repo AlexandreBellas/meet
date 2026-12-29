@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Luxembourgish
 $lang['page_title'] = 'Huelt ee Termäin mat';
+$lang['page_title_meet_person'] = 'Rendez-vous mat %s';
 $lang['service_and_provider'] = 'Auswiel vun der Dingschtleeschtung an dem Mataarbechter';
 $lang['select_service'] = 'Auswiel vun der Dingschtleeschtung';
 $lang['select_provider'] = 'Auswiel vum Mataarbechter';

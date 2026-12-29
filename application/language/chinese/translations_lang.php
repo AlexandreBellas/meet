@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Chinese
 $lang['page_title'] = '准备预约';
+$lang['page_title_meet_person'] = '与 %s 会面';
 $lang['service_and_provider'] = '选择服务人员以及服务项目';
 $lang['select_service'] = '选择您需要的服务项目';
 $lang['select_provider'] = '选择服务人员';

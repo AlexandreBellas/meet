@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Bosnian
 $lang['page_title'] = 'Zakažite termin sa';
+$lang['page_title_meet_person'] = 'Sastanak sa %s';
 $lang['service_and_provider'] = 'Usluga i dobavljač';
 $lang['select_service'] = 'Izaberite uslugu';
 $lang['select_provider'] = 'Izaberite provajdera';
