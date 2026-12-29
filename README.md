@@ -135,7 +135,7 @@ Once completed, the system is ready to use.
 
 The live site is deployed by GitHub Actions. On every push to `main`, the workflow builds the app, runs PHPUnit, uploads one zip over SCP, and unpacks it over SSH on shared hosting. FTP is not used.
 
-The workflow reads repository secrets by name: `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SSH_REMOTE_HOST`, `SSH_REMOTE_USER`, `SSH_REMOTE_PASSWORD`, `SSH_REMOTE_PORT`, `SSH_REMOTE_PATH`, and the optional `PHP_BIN`. Secret values are not stored in this repository.
+The workflow reads repository secrets by name: `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SSH_REMOTE_HOST`, `SSH_REMOTE_USER`, `SSH_REMOTE_PASSWORD`, `SSH_REMOTE_PORT`, `SSH_REMOTE_PATH`, and the optional `PHP_BIN`. Secret values are not stored in this repository. The same names, plus the runtime variables `PROXY_IPS` and `APP_ENV`, are listed in [`.env.example`](.env.example).
 
 After the new files are published, the same deploy runs database migrations. A failed migration fails the deploy job.
 

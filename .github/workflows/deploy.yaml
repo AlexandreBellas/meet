@@ -84,6 +84,7 @@ jobs:
             --exclude='.gitattributes' \
             --exclude='AGENTS.md' \
             --exclude='CLAUDE.md' \
+            --exclude='.env' \
             --exclude='storage/backups/*' \
             --exclude='storage/cache/*' \
             --exclude='storage/logs/*' \

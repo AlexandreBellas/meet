@@ -19,7 +19,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Changed
 
-- The README now describes this fork, the live site, and the deploy steps
+- The README now describes this fork, the live site, and the deploy steps, and `.env.example` lists the deploy and runtime variable names
 - Public booking link previews use the company logo, a short invitation, and a square summary card
 - The Hostinger deploy now runs database migrations over SSH after the new files are published
 - The public booking pages use a localized browser tab title, Meet Alexandre Batistella in English and the matching phrase in each other language
