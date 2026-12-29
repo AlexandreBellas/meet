@@ -1,0 +1,12 @@
+# Easy!Appointments clean URLs for Apache, including Hostinger shared hosting.
+# Existing files and directories are served as-is. Every other path is handed
+# to the front controller, so /30min and /index.php/30min both reach the app.
+# mod_rewrite must be enabled. If the app is installed in a subdirectory,
+# set RewriteBase to that folder, for example: RewriteBase /meet/
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>

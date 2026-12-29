@@ -53,7 +53,7 @@ require_once __DIR__ . '/../helpers/routes_helper.php';
 
 $route['default_controller'] = 'booking';
 
-$route['404_override'] = '';
+$route['404_override'] = 'booking/meeting_label';
 
 $route['translate_uri_dashes'] = false;
 
