@@ -113,10 +113,14 @@ App.Http.Booking = (function () {
                         return; // Due to the selected timezone the available hour belongs to another date.
                     }
 
-                    $availableHours.append(
+                    const $slotRow = $('<div/>', {
+                        'class': 'ea-slot-row',
+                    });
+
+                    $slotRow.append(
                         $('<button/>', {
                             'type': 'button',
-                            'class': 'btn btn-outline-secondary w-100 shadow-none available-hour',
+                            'class': 'btn btn-outline-secondary shadow-none available-hour',
                             'aria-pressed': 'false',
                             'data': {
                                 'value': availableHour,
@@ -124,6 +128,18 @@ App.Http.Booking = (function () {
                             'text': availableHourMoment.format(timeFormat),
                         }),
                     );
+
+                    $slotRow.append(
+                        $('<button/>', {
+                            'type': 'button',
+                            'class': 'btn btn-primary ea-slot-next button-next',
+                            'data-step_index': '1',
+                            'text': lang('next'),
+                            'hidden': true,
+                        }),
+                    );
+
+                    $availableHours.append($slotRow);
                 });
 
                 if (App.Pages.Booking.manageMode) {
@@ -138,15 +154,16 @@ App.Http.Booking = (function () {
                         )
                         .addClass('selected-hour')
                         .attr('aria-pressed', 'true');
-                } else {
-                    // Set the first available hour as the default selection.
-                    $('.available-hour:eq(0)').addClass('selected-hour').attr('aria-pressed', 'true');
+
+                    $('.selected-hour').closest('.ea-slot-row').find('.ea-slot-next').prop('hidden', false);
                 }
 
+                $('#schedule-slots').prop('hidden', false);
                 App.Pages.Booking.updateConfirmFrame();
             }
 
             if (!$availableHours.find('.available-hour').length) {
+                $('#schedule-slots').prop('hidden', false);
                 $availableHours.text(lang('no_available_hours'));
             }
         });
@@ -383,16 +400,9 @@ App.Http.Booking = (function () {
             unavailableDates.map((unavailableDate) => new Date(unavailableDate + 'T00:00')),
         );
 
-        if (setDate && !vars('manage_mode')) {
-            for (let i = 1; i <= numberOfDays; i++) {
-                const currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), i);
-
-                if (unavailableDates.indexOf(moment(currentDate).format('YYYY-MM-DD')) === -1) {
-                    App.Utils.UI.setDateTimePickerValue($selectDate, currentDate);
-                    getAvailableHours(moment(currentDate).format('YYYY-MM-DD'));
-                    break;
-                }
-            }
+        if (!vars('manage_mode') && !$selectDate[0]._flatpickr.selectedDates.length) {
+            $('#schedule-slots').prop('hidden', true);
+            $availableHours.empty();
         }
 
         const dateQueryParam = App.Utils.Url.queryParam('date');
@@ -406,6 +416,7 @@ App.Http.Booking = (function () {
                 dateQueryParamMoment.format('YYYY-MM') === selectedDateMoment.format('YYYY-MM')
             ) {
                 App.Utils.UI.setDateTimePickerValue($selectDate, dateQueryParamMoment.toDate());
+                getAvailableHours(dateQueryParamMoment.format('YYYY-MM-DD'));
             }
         }
 

@@ -82,10 +82,8 @@ App.Pages.Booking = (function () {
             return;
         }
 
-        const appointmentDate = manageMode ? App.Utils.UI.getDateTimePickerValue($selectDate) : null;
+        const appointmentDate = App.Utils.UI.getDateTimePickerValue($selectDate);
         const selectedMoment = appointmentDate ? moment(appointmentDate) : moment();
-
-        App.Utils.UI.setDateTimePickerValue($selectDate, selectedMoment.toDate());
 
         App.Http.Booking.getUnavailableDates(
             $selectProvider.val(),
@@ -95,7 +93,53 @@ App.Pages.Booking = (function () {
 
         if (appointmentDate) {
             App.Http.Booking.getAvailableHours(selectedMoment.format('YYYY-MM-DD'));
+        } else {
+            $('#schedule-slots').prop('hidden', true);
+            $availableHours.empty();
         }
+    }
+
+    function initialsFromName(name) {
+        const parts = String(name || '')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (!parts.length) {
+            return '•';
+        }
+
+        return parts
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join('');
+    }
+
+    function updateHostIdentity(providerId, serviceId) {
+        const provider = vars('available_providers').find(
+            (availableProvider) => Number(availableProvider.id) === Number(providerId),
+        );
+        const service = vars('available_services').find(
+            (availableService) => Number(availableService.id) === Number(serviceId),
+        );
+        const hostName = provider
+            ? `${provider.first_name || ''} ${provider.last_name || ''}`.trim()
+            : vars('company_name');
+
+        $('#booking-host-name').text(hostName);
+        $('#booking-host-avatar').text(initialsFromName(hostName));
+
+        if (service?.name) {
+            $('#booking-event-title').text(service.name);
+        }
+    }
+
+    function updateTimezoneClock() {
+        const timezone = $selectTimezone.val() || vars('default_timezone') || 'UTC';
+        const timeFormat = vars('time_format') === 'regular' ? 'h:mm A' : 'HH:mm';
+        const localTime = moment.tz ? moment.tz(timezone).format(timeFormat) : moment().format(timeFormat);
+
+        $('#timezone-local-time').text(`(${localTime})`);
     }
 
     function syncChoiceVisibility() {
@@ -214,11 +258,11 @@ App.Pages.Booking = (function () {
             },
         });
 
-        App.Utils.UI.setDateTimePickerValue($selectDate, new Date());
-
         const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const isTimezoneSupported = $selectTimezone.find(`option[value="${browserTimezone}"]`).length > 0;
         $selectTimezone.val(isTimezoneSupported ? browserTimezone : vars('default_timezone') || 'UTC');
+        updateTimezoneClock();
+        window.setInterval(updateTimezoneClock, 30000);
 
         addEventListeners();
 
@@ -350,6 +394,8 @@ App.Pages.Booking = (function () {
      */
     function addEventListeners() {
         $selectTimezone.on('change', () => {
+            updateTimezoneClock();
+
             const date = App.Utils.UI.getDateTimePickerValue($selectDate);
 
             if (!date) {
@@ -430,7 +476,7 @@ App.Pages.Booking = (function () {
             }
         });
 
-        $('.button-next').on('click', (event) => {
+        $(document).on('click', '.button-next', (event) => {
             const $target = $(event.currentTarget);
 
             if ($target.attr('data-step_index') === '1') {
@@ -480,7 +526,9 @@ App.Pages.Booking = (function () {
 
         $availableHours.on('click', '.available-hour', (event) => {
             $availableHours.find('.selected-hour').removeClass('selected-hour').attr('aria-pressed', 'false');
+            $availableHours.find('.ea-slot-next').prop('hidden', true);
             $(event.currentTarget).addClass('selected-hour').attr('aria-pressed', 'true');
+            $(event.currentTarget).closest('.ea-slot-row').find('.ea-slot-next').prop('hidden', false);
             $('#select-hour-prompt').remove();
             App.Pages.Booking.updateConfirmFrame();
         });
@@ -676,6 +724,8 @@ App.Pages.Booking = (function () {
         const timezoneOptionText = $selectTimezone.find('option:selected').text() || lang('timezone');
         $('#booking-summary-timezone').text(timezoneOptionText);
 
+        updateHostIdentity(providerId, serviceId);
+
         const service = vars('available_services').find(
             (availableService) => Number(availableService.id) === Number(serviceId),
         );
@@ -684,8 +734,15 @@ App.Pages.Booking = (function () {
             $('#booking-summary-duration').text(`${service.duration} ${lang('minutes')}`);
         }
 
+        if (service?.location) {
+            $('#booking-summary-location').text(service.location);
+        } else {
+            $('#booking-summary-location').text(lang('meeting_details_after_confirmation'));
+        }
+
         if (!$availableHours.find('.selected-hour').text()) {
-            $('#booking-summary-datetime').text(lang('appointment_date_and_time'));
+            $('#booking-datetime-row').prop('hidden', true);
+            $('#booking-timezone-row').prop('hidden', true);
             return;
         }
 
@@ -708,6 +765,8 @@ App.Pages.Booking = (function () {
         }
 
         $('#booking-summary-datetime').text(formattedSelectedDate);
+        $('#booking-datetime-row').prop('hidden', false);
+        $('#booking-timezone-row').prop('hidden', false);
 
         $('#appointment-details').html(`
             <div>
@@ -743,7 +802,9 @@ App.Pages.Booking = (function () {
         $firstName.val(nameParts.firstName);
         $lastName.val(nameParts.lastName);
 
-        $('#customer-details').html(`
+        $('#customer-details').html(
+            fullName || email
+                ? `
             <div>
                 <div class="mb-2 fw-semibold">
                     ${lang('contact_info')}
@@ -755,7 +816,9 @@ App.Pages.Booking = (function () {
                     ${email}
                 </div>
             </div>
-        `);
+        `
+                : '',
+        );
 
         const data = {};
 
