@@ -4,75 +4,111 @@
  * Easy!Appointments - Open Source Web Scheduler
  *
  * @package     EasyAppointments
- * @author      A.Tselegidis <alextselegidis@gmail.com>
- * @copyright   Copyright (c) 2013 - 2020, Alex Tselegidis
  * @license     http://opensource.org/licenses/GPL-3.0 - GPLv3
- * @link        http://easyappointments.org
- * @since       v1.1.0
  * ---------------------------------------------------------------------------- */
 
 if (!function_exists('rate_limit')) {
     /**
-     * Rate-limit the application requests.
+     * Rate-limit requests for one client and bucket.
      *
-     * Example:
-     *
-     * rate_limit($CI->input->ip_address(), 100, 300);
-     *
-     * @link https://github.com/alexandrugaidei-atomate/ratelimit-codeigniter-filebased
+     * The counter lives in a locked file under storage/cache, so it works on
+     * shared hosting and concurrent requests cannot skip the count.
      *
      * @param string $ip Client IP address.
-     * @param int $max_requests Number of allowed requests, defaults to 100.
-     * @param int $duration In seconds, defaults to 2 minutes.
+     * @param int $max_requests Number of allowed requests.
+     * @param int $duration Window length in seconds.
+     * @param string $bucket Separate counter name, so endpoints do not share one budget.
      */
-    function rate_limit(string $ip, int $max_requests = 100, int $duration = 120): void
+    function rate_limit(string $ip, int $max_requests = 100, int $duration = 120, string $bucket = 'global'): void
     {
-        /** @var EA_Controller $CI */
-        $CI = &get_instance();
-
-        $rate_limiting = $CI->config->item('rate_limiting');
-
-        if (!$rate_limiting || is_cli()) {
+        if (is_cli()) {
             return;
         }
 
-        $CI->load->driver('cache', ['adapter' => 'file']);
+        $CI = function_exists('get_instance') ? get_instance() : null;
 
-        $cache_key = str_replace(':', '', 'rate_limit_key_' . $ip);
-
-        $cache_remain_time_key = str_replace(':', '', 'rate_limit_tmp_' . $ip);
-
-        $current_time = date('Y-m-d H:i:s');
-
-        if ($CI->cache->get($cache_key) === false) {
-            // First request
-            $current_time_plus = date('Y-m-d H:i:s', strtotime('+' . $duration . ' seconds'));
-
-            $CI->cache->save($cache_key, 1, $duration);
-
-            $CI->cache->save($cache_remain_time_key, $current_time_plus, $duration * 2);
+        if ($CI && $CI->config->item('rate_limiting') === false) {
+            return;
         }
-        // Consequent request
-        else {
-            $requests = $CI->cache->get($cache_key);
 
-            $time_lost = $CI->cache->get($cache_remain_time_key);
+        if (!rate_limit_allow($bucket . '|' . $ip, $max_requests, $duration)) {
+            http_response_code(429);
+            header('Content-Type: text/plain; charset=UTF-8');
+            header('Retry-After: ' . $duration);
+            echo 'Too many requests. Please try again later.';
+            exit();
+        }
+    }
+}
 
-            if ($current_time > $time_lost) {
-                $current_time_plus = date('Y-m-d H:i:s', strtotime('+' . $duration . ' seconds'));
+if (!function_exists('rate_limit_allow')) {
+    /**
+     * Count one hit and tell whether it is still inside the limit.
+     */
+    function rate_limit_allow(string $key, int $max_requests, int $duration, ?string $directory = null): bool
+    {
+        $directory ??= rtrim(FCPATH, '/') . '/storage/cache';
 
-                $CI->cache->save($cache_key, 1, $duration);
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            return true;
+        }
 
-                $CI->cache->save($cache_remain_time_key, $current_time_plus, $duration * 2);
-            } else {
-                $CI->cache->save($cache_key, $requests + 1, $duration);
+        rate_limit_cleanup($directory);
+
+        $path = $directory . '/rate_limit_' . hash('sha256', $key) . '.json';
+        $handle = fopen($path, 'c+');
+
+        if ($handle === false) {
+            return true;
+        }
+
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return true;
             }
 
-            $requests = $CI->cache->get($cache_key);
+            $raw = stream_get_contents($handle);
+            $state = json_decode($raw ?: '', true);
+            $now = time();
 
-            if ($requests > $max_requests) {
-                header('HTTP/1.0 429 Too Many Requests');
-                exit();
+            if (!is_array($state) || ($state['expires'] ?? 0) <= $now) {
+                $state = ['count' => 0, 'expires' => $now + $duration];
+            }
+
+            $state['count'] = (int) $state['count'] + 1;
+
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, json_encode($state));
+            fflush($handle);
+            flock($handle, LOCK_UN);
+
+            return $state['count'] <= $max_requests;
+        } finally {
+            fclose($handle);
+        }
+    }
+}
+
+if (!function_exists('rate_limit_cleanup')) {
+    /**
+     * Delete expired rate-limit files. Runs at most once a minute.
+     */
+    function rate_limit_cleanup(string $directory): void
+    {
+        $stamp = $directory . '/rate_limit_cleanup';
+
+        if (is_file($stamp) && filemtime($stamp) > time() - 60) {
+            return;
+        }
+
+        touch($stamp);
+
+        foreach (glob($directory . '/rate_limit_*.json') ?: [] as $path) {
+            $state = json_decode((string) file_get_contents($path), true);
+
+            if (!is_array($state) || ($state['expires'] ?? 0) <= time()) {
+                @unlink($path);
             }
         }
     }

@@ -68,14 +68,11 @@ class Login extends EA_Controller
         try {
             method('post');
 
-            // Apply stricter rate limiting for login attempts (5 failed attempts per 5 minutes)
-            if (!$this->apply_login_rate_limit()) {
+            if (!$this->apply_login_rate_limit((string) request('username'))) {
                 json_response(
                     [
                         'success' => false,
-                        // ponytail: not localized, as it was not before either. Add a translation key across the 43
-                        // language folders if this message ever needs to follow the interface language.
-                        'message' => 'Too many login attempts. Please try again in a few minutes.',
+                        'message' => lang('login_locked'),
                     ],
                     429,
                 );
@@ -157,9 +154,11 @@ class Login extends EA_Controller
 
             if (empty($user_data)) {
                 // Log failed login attempt
+                $this->record_login_failure($username);
+
                 log_message(
                     'info',
-                    'Failed login attempt for username: ' . $username . ' from IP: ' . $this->input->ip_address(),
+                    'Failed login attempt for username: ' . $username . ' from IP: ' . client_ip(),
                 );
 
                 // Use constant time response to prevent username enumeration
@@ -173,13 +172,13 @@ class Login extends EA_Controller
                 return;
             }
 
-            $this->clear_login_rate_limit(); // The credentials were valid, so the counted attempts can be forgotten.
+            $this->clear_login_rate_limit($username);
 
             $this->session->sess_regenerate(true); // Regenerate session ID and delete old session
 
             session($user_data); // Save data in the session.
 
-            log_message('info', 'Successful login for user: ' . $username . ' from IP: ' . $this->input->ip_address());
+            log_message('info', 'Successful login for user: ' . $username . ' from IP: ' . client_ip());
 
             json_response([
                 'success' => true,
@@ -194,73 +193,90 @@ class Login extends EA_Controller
      *
      * @return string|null Null when the cache driver is not available.
      */
-    private function get_login_rate_limit_key(): ?string
+    private function login_limit_path(string $key): string
     {
-        $this->load->driver('cache', ['adapter' => 'file']);
+        return rtrim(FCPATH, '/') . '/storage/cache/login_limit_' . hash('sha256', $key) . '.json';
+    }
 
-        if (!isset($this->cache) || !is_object($this->cache)) {
-            log_message('debug', 'Cache driver not available, skipping rate limit check.');
+    private function read_login_limit(string $key): array
+    {
+        $path = $this->login_limit_path($key);
 
-            return null;
+        if (!is_file($path)) {
+            return ['failures' => 0, 'locked_until' => 0, 'lock_seconds' => LOGIN_RATE_LIMIT_WINDOW];
         }
 
-        return 'login_attempts_' . str_replace([':', '.'], '_', $this->input->ip_address());
+        $state = json_decode((string) file_get_contents($path), true);
+
+        return is_array($state)
+            ? $state
+            : ['failures' => 0, 'locked_until' => 0, 'lock_seconds' => LOGIN_RATE_LIMIT_WINDOW];
+    }
+
+    private function write_login_limit(string $key, array $state): void
+    {
+        $path = $this->login_limit_path($key);
+        $handle = fopen($path, 'c+');
+
+        if ($handle === false) {
+            return;
+        }
+
+        flock($handle, LOCK_EX);
+        ftruncate($handle, 0);
+        rewind($handle);
+        fwrite($handle, json_encode($state));
+        fflush($handle);
+        flock($handle, LOCK_UN);
+        fclose($handle);
     }
 
     /**
-     * Count the login attempt of the requesting client and tell whether it is over the limit.
-     *
-     * Only failed attempts are counted, as the counter is cleared by clear_login_rate_limit() once the credentials
-     * turn out to be valid. That way a legitimate user signing in repeatedly is never locked out.
-     *
-     * @return bool True when the client is allowed to attempt a login.
+     * Tell whether this IP or username is currently locked out.
      */
-    private function apply_login_rate_limit(): bool
+    private function apply_login_rate_limit(string $username): bool
     {
-        try {
-            $cache_key = $this->get_login_rate_limit_key();
+        $keys = ['ip:' . client_ip()];
 
-            if ($cache_key === null) {
-                return true;
-            }
+        if ($username !== '') {
+            $keys[] = 'user:' . strtolower($username);
+        }
 
-            $attempts = $this->cache->get($cache_key);
+        foreach ($keys as $key) {
+            $state = $this->read_login_limit($key);
 
-            if ($attempts === false) {
-                $this->cache->save($cache_key, 1, LOGIN_RATE_LIMIT_WINDOW);
-
-                return true;
-            }
-
-            $this->cache->save($cache_key, $attempts + 1, LOGIN_RATE_LIMIT_WINDOW);
-
-            if ($attempts >= LOGIN_RATE_LIMIT_ATTEMPTS) {
-                log_message('error', 'Login rate limit exceeded for IP: ' . $this->input->ip_address());
+            if ((int) ($state['locked_until'] ?? 0) > time()) {
+                log_message('error', 'Login rate limit exceeded for ' . $key);
 
                 return false;
             }
-        } catch (Throwable $e) {
-            // Log cache errors but don't block login
-            log_message('error', 'Cache error in login rate limiting: ' . $e->getMessage());
         }
 
         return true;
     }
 
-    /**
-     * Forget the counted login attempts of the requesting client after a successful login.
-     */
-    private function clear_login_rate_limit(): void
+    private function record_login_failure(string $username): void
     {
-        try {
-            $cache_key = $this->get_login_rate_limit_key();
+        $keys = ['ip:' . client_ip(), 'user:' . strtolower($username)];
 
-            if ($cache_key !== null) {
-                $this->cache->delete($cache_key);
+        foreach ($keys as $key) {
+            $state = $this->read_login_limit($key);
+            $state['failures'] = (int) ($state['failures'] ?? 0) + 1;
+            $state['lock_seconds'] = (int) ($state['lock_seconds'] ?? LOGIN_RATE_LIMIT_WINDOW);
+
+            if ($state['failures'] >= LOGIN_RATE_LIMIT_ATTEMPTS) {
+                $state['locked_until'] = time() + $state['lock_seconds'];
+                $state['lock_seconds'] = min($state['lock_seconds'] * 2, 7200);
+                $state['failures'] = 0;
             }
-        } catch (Throwable $e) {
-            // Log cache errors but never fail a successful login over them
-            log_message('error', 'Cache error in login rate limiting: ' . $e->getMessage());
+
+            $this->write_login_limit($key, $state);
         }
+    }
+
+    private function clear_login_rate_limit(string $username): void
+    {
+        @unlink($this->login_limit_path('ip:' . client_ip()));
+        @unlink($this->login_limit_path('user:' . strtolower($username)));
     }
 }

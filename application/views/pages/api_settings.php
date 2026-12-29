@@ -32,6 +32,16 @@
 
                     <div class="row">
                         <div class="col-12">
+                            <div class="mb-3 form-check">
+                                <input id="api-enabled" class="form-check-input" type="checkbox" data-field="api_enabled">
+                                <label class="form-check-label" for="api-enabled">
+                                    <?= lang('api_enabled') ?>
+                                </label>
+                                <div class="form-text text-muted">
+                                    <small><?= lang('api_enabled_hint') ?></small>
+                                </div>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label" for="api-token">
                                     <?= lang('api_token') ?>

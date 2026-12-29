@@ -58,6 +58,8 @@ class Recovery extends EA_Controller
         try {
             method('post');
 
+            rate_limit(client_ip(), 5, 900, 'password-reset');
+
             check('username', 'string');
             check('email', 'email');
             check('captcha', 'string|null');
@@ -227,6 +229,8 @@ class Recovery extends EA_Controller
     {
         try {
             method('post');
+
+            rate_limit(client_ip(), 5, 900, 'password-reset');
 
             check('captcha', 'string|null');
 

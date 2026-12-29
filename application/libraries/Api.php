@@ -64,6 +64,10 @@ class Api
      */
     public function auth(): void
     {
+        if (setting('api_enabled', '0') !== '1') {
+            show_404();
+        }
+
         try {
             // Bearer token.
             $api_token = setting('api_token');
