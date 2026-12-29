@@ -35,9 +35,9 @@ The live site is [https://meet.alebatistella.com](https://meet.alebatistella.com
 
 ---
 
-![Meeting types](docs/images/meeting-types.png)
+![Meeting types for Alexandre Batistella: 30, 60, and 90 minutes](docs/images/meeting-types.png)
 
-![Time slots](docs/images/time-slots.png)
+![Date and time selection for the 30-minute meeting, in the São Paulo timezone](docs/images/time-slots.png)
 
 ## About this fork
 
@@ -177,11 +177,3 @@ Easy!Appointments was created by Alex Tselegidis.
 - Website: [https://alextselegidis.com](https://alextselegidis.com)
 - GitHub: [https://github.com/alextselegidis](https://github.com/alextselegidis)
 - Twitter: [https://twitter.com/AlexTselegidis](https://twitter.com/AlexTselegidis)
-
----
-
-## 🔥 More Projects
-
-- [Plainpad · Self-Hosted Note Taking](https://github.com/alextselegidis/plainpad)
-- [Clientverse · CRM Application](https://github.com/alextselegidis/clientverse)
-- [Timecrack · Time Tracking](https://github.com/alextselegidis/timecrack)
