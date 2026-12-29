@@ -256,11 +256,14 @@ class Google_sync
         ]);
 
         // If Google Meet was enabled and a link was generated, update the appointment's meeting_link
+        ensure_database_connection();
+
         if (filter_var(setting('google_meet_link_generation'), FILTER_VALIDATE_BOOLEAN)) {
             $meeting_link = $this->get_meeting_link($created_event, $provider['settings']['google_calendar']);
 
             if ($meeting_link) {
                 $appointment['meeting_link'] = $meeting_link;
+                ensure_database_connection();
                 $this->CI->appointments_model->save($appointment);
             }
         }
@@ -349,6 +352,8 @@ class Google_sync
         );
 
         // If Google Meet was enabled and a link was generated, update the appointment's meeting_link
+        ensure_database_connection();
+
         if (
             filter_var(setting('google_meet_link_generation'), FILTER_VALIDATE_BOOLEAN) &&
             empty($appointment['meeting_link'])
@@ -357,6 +362,7 @@ class Google_sync
 
             if ($meeting_link) {
                 $appointment['meeting_link'] = $meeting_link;
+                ensure_database_connection();
                 $this->CI->appointments_model->save($appointment);
             }
         }
