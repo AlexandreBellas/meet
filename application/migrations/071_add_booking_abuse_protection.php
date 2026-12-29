@@ -24,14 +24,14 @@ class Migration_Add_booking_abuse_protection extends EA_Migration
             ]);
         }
 
-        $this->upsert_setting('booking_limit_per_email', '3');
-        $this->upsert_setting('booking_limit_per_ip', '3');
+        $this->upsert_setting('booking_limit_per_email', '5');
+        $this->upsert_setting('booking_limit_per_ip', '5');
         $this->upsert_setting('booking_limit_window_days', '7');
         $this->upsert_setting('booking_daily_cap', '10');
         $this->upsert_setting('api_enabled', '0');
 
         $this->replace_default('book_advance_timeout', '30', '240');
-        $this->replace_default('future_booking_limit', '90', '60');
+        $this->replace_default('future_booking_limit', '90', '30');
     }
 
     /**

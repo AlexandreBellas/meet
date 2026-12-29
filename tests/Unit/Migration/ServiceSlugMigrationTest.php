@@ -24,8 +24,9 @@ class ServiceSlugMigrationTest extends TestCase
             $this->assertTrue($this->slugIndexExists($mysqli), 'The unique slug index should exist after migrate up.');
             $saved_slugs = $this->currentSlugs($mysqli);
 
-            $this->runConsole($root, 'migrate down');
-            $this->runConsole($root, 'migrate down');
+            for ($step = 0; $step < 5 && $this->slugColumnExists($mysqli); $step++) {
+                $this->runConsole($root, 'migrate down');
+            }
             $this->assertFalse($this->slugColumnExists($mysqli), 'The slug column should be removed after migrate down.');
             $this->assertFalse($this->slugIndexExists($mysqli), 'The unique slug index should be removed after migrate down.');
 

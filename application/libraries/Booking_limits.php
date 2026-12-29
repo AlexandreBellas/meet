@@ -61,8 +61,8 @@ class Booking_limits
     public function assert_can_book(string $email, string $ip, string $provider_timezone): void
     {
         $window_days = $this->setting_int('booking_limit_window_days', 7);
-        $email_limit = $this->setting_int('booking_limit_per_email', 3);
-        $ip_limit = $this->setting_int('booking_limit_per_ip', 3);
+        $email_limit = $this->setting_int('booking_limit_per_email', 5);
+        $ip_limit = $this->setting_int('booking_limit_per_ip', 5);
         $daily_cap = $this->setting_int('booking_daily_cap', 10);
 
         $window_start = date('Y-m-d H:i:s', strtotime('-' . $window_days . ' days'));
