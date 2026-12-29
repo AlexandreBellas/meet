@@ -8,6 +8,8 @@ FTP uploads changed files and deletes removed files in the code directories. It 
 
 A failed FTP upload can leave a mix of old and new files. Re-run the workflow. The workflow concurrency setting cancels an older in-progress deploy of the same ref.
 
+Set `FTP_SERVER` to the Hostinger server hostname shown in hPanel (for example `ftp://srvNNNN.hstgr.io`), not `ftp.<domain>`. Hostinger's FTPS certificate is issued for `*.hstgr.io`, so a custom hostname fails the hostname check. The workflow keeps the action defaults for certificate and hostname verification, and it forces TLS so the login cannot fall back to cleartext.
+
 ## Repository secrets
 
 Add these in **Settings → Secrets and variables → Actions**:
@@ -20,7 +22,7 @@ Add these in **Settings → Secrets and variables → Actions**:
 | `DB_PASSWORD` | Database password |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `FTP_SERVER` | FTP host, for example `ftp://ftp.example.host` |
+| `FTP_SERVER` | Hostinger server hostname from hPanel, for example `ftp://srvNNNN.hstgr.io`. Do not use `ftp.<domain>`. |
 | `FTP_USERNAME` | FTP user |
 | `FTP_PASSWORD` | FTP password |
 | `FTP_REMOTE_DIR` | Optional. Remote directory for the site. Leave unset if the FTP account already opens in `public_html`. Otherwise set the path, for example `domains/meet.alebatistella.com/public_html`. |
@@ -33,7 +35,7 @@ SSH secrets are not required.
 
 1. Create the website and point `meet.alebatistella.com` at it.
 2. Create the MySQL database and user, and grant the user access to that database.
-3. Enable FTP for the hosting account. Point the FTP account at the site `public_html`, or set `FTP_REMOTE_DIR`.
+3. Enable FTP for the hosting account. Point the FTP account at the site `public_html`, or set `FTP_REMOTE_DIR`. Copy the FTP hostname from hPanel (`srvNNNN.hstgr.io`) into `FTP_SERVER`.
 4. Leave Apache `mod_rewrite` enabled so the root `.htaccess` can serve `/30min`.
 5. In hPanel, open **PHP Configuration** for `meet.alebatistella.com` and select **PHP 8.3** or newer. The production packages can run on PHP 8.2, but the locked PHPUnit suite and this deploy workflow require PHP 8.3.
 6. Make sure `storage/` and its subdirectories are writable by the PHP user. FTP creates them as the hosting account, which is the same user on Hostinger shared hosting.
