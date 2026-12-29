@@ -55,18 +55,18 @@ $has_custom_logo = !empty(vars('company_logo'));
 
         <ul class="ea-booking-meta">
             <li>
-                <i class="far fa-clock" aria-hidden="true"></i>
+                <i class="fas fa-clock" aria-hidden="true"></i>
                 <span id="booking-summary-duration">—</span>
             </li>
-            <li id="booking-location-row">
-                <i class="fas fa-video" aria-hidden="true"></i>
-                <span id="booking-summary-location"><?= lang('meeting_details_after_confirmation') ?></span>
+            <li id="booking-location-row" hidden>
+                <i class="fas fa-location-dot" aria-hidden="true"></i>
+                <span id="booking-summary-location"></span>
             </li>
             <li id="booking-datetime-row" hidden>
-                <i class="far fa-calendar" aria-hidden="true"></i>
+                <i class="fas fa-calendar" aria-hidden="true"></i>
                 <span id="booking-summary-datetime"></span>
             </li>
-            <li id="booking-timezone-row" hidden>
+            <li id="booking-timezone-row">
                 <i class="fas fa-globe" aria-hidden="true"></i>
                 <span id="booking-summary-timezone"></span>
             </li>
