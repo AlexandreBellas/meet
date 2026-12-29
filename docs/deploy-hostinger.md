@@ -35,7 +35,7 @@ SSH secrets are not required.
 2. Create the MySQL database and user, and grant the user access to that database.
 3. Enable FTP for the hosting account. Point the FTP account at the site `public_html`, or set `FTP_REMOTE_DIR`.
 4. Leave Apache `mod_rewrite` enabled so the root `.htaccess` can serve `/30min`.
-5. Set the site PHP version to 8.2 or newer.
+5. In hPanel, open **PHP Configuration** for `meet.alebatistella.com` and select **PHP 8.3** or newer. The production packages can run on PHP 8.2, but the locked PHPUnit suite and this deploy workflow require PHP 8.3.
 6. Make sure `storage/` and its subdirectories are writable by the PHP user. FTP creates them as the hosting account, which is the same user on Hostinger shared hosting.
 
 ## One-time Google Cloud setup

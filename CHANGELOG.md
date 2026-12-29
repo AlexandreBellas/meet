@@ -18,6 +18,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - Each service can have its own public URL label, separate from the meeting title shown to guests
 - The new public booking and URL label texts are translated in every supported language
 - The site can be deployed to Hostinger from GitHub Actions over FTP, without SSH
+- The Hostinger deploy workflow now builds and tests on PHP 8.3, matching the locked PHPUnit packages
 
 ## [1.6.1] - 2026-10-12
 
