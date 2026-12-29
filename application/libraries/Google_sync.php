@@ -211,7 +211,7 @@ class Google_sync
     ): Event {
         $event = new Google_Service_Calendar_Event();
         $event->setSummary(!empty($service) ? $service['name'] : 'Unavailable');
-        $event->setDescription($appointment['notes']);
+        $event->setDescription($this->appointment_description($appointment, $customer));
         $event->setLocation($appointment['location'] ?? $settings['company_name']);
 
         $timezone = new DateTimeZone($provider['timezone']);
@@ -231,11 +231,8 @@ class Google_sync
         $event_provider->setEmail($provider['email']);
         $event->attendees[] = $event_provider;
 
-        $customer_display_name = $this->customer_display_name($customer);
-
-        if ($customer_display_name !== '' && !empty($customer['email'])) {
+        if (!empty($customer['email'])) {
             $event_customer = new Google_Service_Calendar_EventAttendee();
-            $event_customer->setDisplayName($customer_display_name);
             $event_customer->setEmail($customer['email']);
             $event->attendees[] = $event_customer;
         }
@@ -255,6 +252,7 @@ class Google_sync
         // Add the new event to the Google Calendar.
         $created_event = $this->service->events->insert($provider['settings']['google_calendar'], $event, [
             'conferenceDataVersion' => 1,
+            'sendUpdates' => 'all',
         ]);
 
         // If Google Meet was enabled and a link was generated, update the appointment's meeting_link
@@ -299,7 +297,7 @@ class Google_sync
         );
 
         $event->setSummary($service['name']);
-        $event->setDescription($appointment['notes']);
+        $event->setDescription($this->appointment_description($appointment, $customer));
         $event->setLocation($appointment['location'] ?? $settings['company_name']);
 
         $timezone = new DateTimeZone($provider['timezone']);
@@ -319,11 +317,8 @@ class Google_sync
         $event_provider->setEmail($provider['email']);
         $event->attendees[] = $event_provider;
 
-        $customer_display_name = $this->customer_display_name($customer);
-
-        if ($customer_display_name !== '' && !empty($customer['email'])) {
+        if (!empty($customer['email'])) {
             $event_customer = new Google_Service_Calendar_EventAttendee();
-            $event_customer->setDisplayName($customer_display_name);
             $event_customer->setEmail($customer['email']);
             $event->attendees[] = $event_customer;
         }
@@ -347,7 +342,10 @@ class Google_sync
             $provider['settings']['google_calendar'],
             $event->getId(),
             $event,
-            ['conferenceDataVersion' => 1],
+            [
+                'conferenceDataVersion' => 1,
+                'sendUpdates' => 'all',
+            ],
         );
 
         // If Google Meet was enabled and a link was generated, update the appointment's meeting_link
@@ -413,7 +411,9 @@ class Google_sync
      */
     public function delete_appointment(array $provider, string $google_event_id): void
     {
-        $this->service->events->delete($provider['settings']['google_calendar'], $google_event_id);
+        $this->service->events->delete($provider['settings']['google_calendar'], $google_event_id, [
+            'sendUpdates' => 'all',
+        ]);
     }
 
     /**
@@ -706,6 +706,66 @@ class Google_sync
         }
 
         return $event_dt;
+    }
+
+    /**
+     * Build the Google event description, keeping the customer name off the guest list.
+     *
+     * The guest is identified by email. The name stays in the description so the provider can still see who booked.
+     *
+     * @param array $appointment Appointment data.
+     * @param array $customer Customer data.
+     *
+     * @return string Event description.
+     */
+    public function appointment_description(array $appointment, array $customer): string
+    {
+        $name = $this->customer_display_name($customer);
+        $notes = trim((string) ($appointment['notes'] ?? ''));
+
+        if ($name === '') {
+            return $notes;
+        }
+
+        $guest_line = 'Guest: ' . $name;
+
+        if ($notes === '') {
+            return $guest_line;
+        }
+
+        return $guest_line . "\n\n" . $notes;
+    }
+
+    /**
+     * Recover the appointment notes from a Google event description.
+     *
+     * @param string|null $description Google event description.
+     * @param array $customer Customer data.
+     *
+     * @return string Appointment notes.
+     */
+    public function notes_from_appointment_description(?string $description, array $customer): string
+    {
+        $description = (string) $description;
+        $name = $this->customer_display_name($customer);
+
+        if ($name === '') {
+            return $description;
+        }
+
+        $guest_line = 'Guest: ' . $name;
+
+        if ($description === $guest_line) {
+            return '';
+        }
+
+        $prefix = $guest_line . "\n\n";
+
+        if (str_starts_with($description, $prefix)) {
+            return substr($description, strlen($prefix));
+        }
+
+        return $description;
     }
 
     /**

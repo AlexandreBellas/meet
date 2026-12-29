@@ -18,21 +18,16 @@
             <?= lang('check_spam_folder') ?>
         </p>
 
+        <?php if (vars('display_add_to_google_calendar') === '1'): ?>
         <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-4">
-            <a href="<?= site_url() ?>" class="btn btn-primary px-4 py-2">
-                <i class="fas fa-calendar-alt me-2"></i>
-                <?= lang('go_to_booking_page') ?>
-            </a>
-
-            <?php if (vars('display_add_to_google_calendar') === '1'): ?>
             <a href="<?= vars(
                 'add_to_google_url',
             ) ?>" id="add-to-google-calendar" class="btn btn-outline-primary px-4 py-2" target="_blank">
                 <i class="fab fa-google me-2"></i>
                 <?= lang('add_to_google_calendar') ?>
             </a>
-            <?php endif; ?>
         </div>
+        <?php endif; ?>
     </div>
 </div>
 

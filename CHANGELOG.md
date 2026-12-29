@@ -8,6 +8,8 @@ developers to maintain and readjust their custom modifications on the main proje
 ### Fixed
 
 - The public time slot hover and keyboard focus outline is no longer clipped by the Select Time list
+- Google Calendar invitations now identify the guest by email and ask Google to send the invitation and cancellation emails
+- The booking confirmation page no longer shows the Go To Booking Page button
 
 ### Changed
 
