@@ -19,6 +19,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - The new public booking and URL label texts are translated in every supported language
 - The site can be deployed to Hostinger from GitHub Actions by uploading one zip over SSH
 - The Hostinger deploy archive is uploaded outside the public document root, and direct requests for zip, SQL, shell, and dotfile paths are denied
+- The Hostinger deploy keeps the site document root readable, using 755 directories and 644 files
 - The Hostinger deploy workflow now builds and tests on PHP 8.3, matching the locked PHPUnit packages
 
 ## [1.6.1] - 2026-10-12

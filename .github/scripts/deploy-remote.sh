@@ -91,10 +91,13 @@ cleanup() {
   status=$?
   rm -rf -- "$stage"
   rm -f -- "$work/$archive"
-  if [ -d "$remote" ]; then
+  if [ -d "$remote" ] && [ ! -L "$remote" ]; then
+    # A failed sync must not leave the document root at the stage mode.
+    chmod 755 "$remote" || true
     find "$remote" -maxdepth 1 -type f -name 'meet-*.zip' -delete
   fi
   if [ -d "$work" ]; then
+    chmod 700 "$work" || true
     find "$work" -maxdepth 1 -type f -name 'meet-*.zip' -delete
   fi
   exit "$status"
@@ -119,7 +122,10 @@ done
 # The document root directory itself is left in place. Renaming public_html on Hostinger
 # would take the vhost offline and can fail if the panel expects that directory to stay put.
 # --ignore-times: a same-size file must still be replaced when timestamps collide.
+# --chmod publishes 755 directories and 644 files. The stage directory stays 700,
+# and rsync -a would otherwise copy that mode onto public_html and make the site unreadable.
 rsync -a --delete --ignore-times \
+  --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
   --exclude '/storage/sessions/***' \
   --exclude '/storage/logs/***' \
   --exclude '/storage/cache/***' \
@@ -134,7 +140,17 @@ rsync -a --delete --ignore-times \
   --exclude '/meet-*.zip' \
   "$stage"/ "$remote"/
 
+# rsync -a copies the stage directory mode onto the destination root even with a trailing slash.
+chmod 755 "$remote"
+
 mkdir -p \
+  "$remote/storage/backups" \
+  "$remote/storage/cache" \
+  "$remote/storage/logs" \
+  "$remote/storage/sessions" \
+  "$remote/storage/uploads"
+chmod 755 \
+  "$remote/storage" \
   "$remote/storage/backups" \
   "$remote/storage/cache" \
   "$remote/storage/logs" \
