@@ -49,15 +49,25 @@ class Config
 
 PHP;
 
-$contents = sprintf(
-    $contents,
+$replacements = [
     php_single_quoted(required_env('DB_HOST')),
     php_single_quoted(required_env('DB_NAME')),
     php_single_quoted(required_env('DB_USERNAME')),
     php_single_quoted(required_env('DB_PASSWORD')),
     php_single_quoted(required_env('GOOGLE_CLIENT_ID')),
     php_single_quoted(required_env('GOOGLE_CLIENT_SECRET')),
-);
+];
+
+foreach ($replacements as $replacement) {
+    $position = strpos($contents, '%s');
+
+    if ($position === false) {
+        fwrite(STDERR, "Could not write config.php.\n");
+        exit(1);
+    }
+
+    $contents = substr_replace($contents, $replacement, $position, 2);
+}
 
 $path = dirname(__DIR__, 2) . '/config.php';
 
