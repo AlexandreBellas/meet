@@ -4,8 +4,24 @@
 # mod_rewrite must be enabled. If the app is installed in a subdirectory,
 # set RewriteBase to that folder, for example: RewriteBase /meet/
 
+# Block direct HTTP access to configuration, dependency metadata, and VCS files.
+<FilesMatch "^(config\.php|config-sample\.php|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|gulpfile\.js|\.env.*|.*\.(md|yml|yaml|lock))$">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # application/ and system/ already deny HTTP access. Repeat that here, and
+    # also block vendor/, storage runtime data, and repository metadata.
+    RewriteRule ^(?:application|system|vendor|\.git|\.github)(?:/|$) - [F,L]
+    RewriteRule ^storage/(?:backups|cache|logs|sessions|uploads)(?:/|$) - [F,L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ index.php/$1 [L]

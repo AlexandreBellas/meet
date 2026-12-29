@@ -17,6 +17,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - Public meetings can be opened with a short link such as /30min, and the home page lists the available meeting types
 - Each service can have its own public URL label, separate from the meeting title shown to guests
 - The new public booking and URL label texts are translated in every supported language
+- The site can be deployed to Hostinger from GitHub Actions over FTP, without SSH
 
 ## [1.6.1] - 2026-10-12
 

@@ -1,0 +1,113 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build, test, and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, json, mbstring, gd, simplexml, fileinfo, mysqli
+          coverage: none
+          tools: composer
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install timezone data
+        run: sudo apt-get update && sudo apt-get install -y tzdata
+
+      - name: Install Composer dependencies for tests
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Create a local config file for tests
+        run: cp config-sample.php config.php
+
+      - name: Build frontend assets
+        run: npm ci && npm run build
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit --configuration phpunit.xml
+
+      - name: Install production Composer dependencies
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Write production config.php
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: php .github/scripts/write-config.php
+
+      - name: Stage deployable files
+        run: |
+          rm -rf deploy-package
+          mkdir deploy-package
+          tar \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='tests' \
+            --exclude='docs' \
+            --exclude='docker' \
+            --exclude='docker-compose.yml' \
+            --exclude='build' \
+            --exclude='deploy-package' \
+            --exclude='*.zip' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='gulpfile.js' \
+            --exclude='babel.config.json' \
+            --exclude='phpunit.xml' \
+            --exclude='.prettierrc.json' \
+            --exclude='.prettierignore' \
+            --exclude='.editorconfig' \
+            --exclude='.gitattributes' \
+            --exclude='AGENTS.md' \
+            --exclude='CLAUDE.md' \
+            --exclude='storage/backups/*' \
+            --exclude='storage/cache/*' \
+            --exclude='storage/logs/*' \
+            --exclude='storage/sessions/*' \
+            --exclude='storage/uploads/*' \
+            -cf - . | tar -xf - -C deploy-package
+          test -f deploy-package/.htaccess
+          test -f deploy-package/config.php
+          test -f deploy-package/index.php
+          test -f deploy-package/assets/css/public.css
+          mkdir -p deploy-package/storage/backups deploy-package/storage/cache deploy-package/storage/logs deploy-package/storage/sessions deploy-package/storage/uploads
+          cp storage/.htaccess storage/index.html deploy-package/storage/
+          for dir in backups cache logs sessions uploads; do
+            cp storage/$dir/.htaccess deploy-package/storage/$dir/
+            cp storage/$dir/index.html deploy-package/storage/$dir/
+          done
+
+      - name: Upload via FTP
+        uses: airvzxf/ftp-deployment-action@latest
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          user: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local_dir: './deploy-package'
+          remote_dir: ${{ secrets.FTP_REMOTE_DIR || './' }}
+          delete: 'true'
+          exclude: 'storage/sessions/ea_session*, storage/logs/log-*, storage/cache/HTML, storage/cache/rate_limit*, storage/backups/*.sql, storage/backups/*.zip, storage/backups/*.gz, storage/uploads/*'
