@@ -12,49 +12,41 @@
 
 <div id="wizard-frame-2" class="wizard-frame ea-wizard-frame" hidden>
     <div class="frame-container">
-        <h2 class="frame-title"><?= lang('customer_information') ?></h2>
+        <h2 class="frame-title"><?= lang('meeting_summary') ?></h2>
 
-        <div class="ea-details-layout">
-            <div class="ea-details-form">
-                <div class="mb-3">
-                    <label for="customer-name" class="form-label">
-                        <?= lang('name') ?>
-                        <span class="text-danger">*</span>
-                    </label>
-                    <input type="text" id="customer-name" autocomplete="name" class="required form-control" maxlength="220"/>
-                    <input type="hidden" id="first-name"/>
-                    <input type="hidden" id="last-name"/>
-                </div>
-
-                <div class="mb-3">
-                    <label for="email" class="form-label">
-                        <?= lang('email') ?>
-                        <span class="text-danger">*</span>
-                    </label>
-                    <input type="email" id="email" autocomplete="email" class="required form-control" maxlength="120"/>
-                </div>
-
-                <?php if ($display_notes): ?>
-                    <div class="mb-3">
-                        <label for="notes" class="form-label">
-                            <?= lang('notes') ?>
-                            <?php if ($require_notes): ?>
-                                <span class="text-danger">*</span>
-                            <?php endif; ?>
-                        </label>
-                        <textarea id="notes" maxlength="500"
-                                  class="<?= $require_notes ? 'required' : '' ?> form-control" rows="4"></textarea>
-                    </div>
-                <?php endif; ?>
-
-                <p id="form-message" class="text-danger small mb-0" hidden></p>
+        <div class="ea-details-form">
+            <div class="mb-3">
+                <label for="customer-name" class="form-label">
+                    <?= lang('name') ?>
+                    <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="customer-name" autocomplete="name" class="required form-control" maxlength="220"/>
+                <input type="hidden" id="first-name"/>
+                <input type="hidden" id="last-name"/>
             </div>
 
-            <aside class="ea-details-summary" aria-live="polite">
-                <h3 class="ea-summary-heading"><?= lang('appointment_confirmation') ?></h3>
-                <div id="appointment-details"></div>
-                <div id="customer-details" class="mt-3"></div>
-            </aside>
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    <?= lang('email') ?>
+                    <span class="text-danger">*</span>
+                </label>
+                <input type="email" id="email" autocomplete="email" class="required form-control" maxlength="120"/>
+            </div>
+
+            <?php if ($display_notes): ?>
+                <div class="mb-3">
+                    <label for="notes" class="form-label">
+                        <?= lang('share_meeting_notes') ?>
+                        <?php if ($require_notes): ?>
+                            <span class="text-danger">*</span>
+                        <?php endif; ?>
+                    </label>
+                    <textarea id="notes" maxlength="500"
+                              class="<?= $require_notes ? 'required' : '' ?> form-control" rows="4"></textarea>
+                </div>
+            <?php endif; ?>
+
+            <p id="form-message" class="text-danger small mb-0" hidden></p>
         </div>
 
         <?php if (setting('require_captcha')): ?>

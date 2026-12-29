@@ -79,13 +79,33 @@
                 <div id="select-date" class="mx-auto"></div>
 
                 <div class="ea-timezone-inline">
-                    <i class="fas fa-globe" aria-hidden="true"></i>
                     <label class="visually-hidden" for="select-timezone"><?= lang('timezone') ?></label>
                     <?php component('timezone_dropdown', [
                         'attributes' => 'id="select-timezone" class="ea-timezone-select" value="UTC"',
                         'grouped_timezones' => $grouped_timezones,
                     ]); ?>
-                    <span id="timezone-local-time" class="ea-timezone-time"></span>
+
+                    <button type="button" id="timezone-picker-button" class="ea-timezone-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="timezone-picker" hidden>
+                        <i class="fas fa-globe" aria-hidden="true"></i>
+                        <span id="timezone-picker-label">UTC</span>
+                        <i class="fas fa-caret-down ea-timezone-caret" aria-hidden="true"></i>
+                        <span id="timezone-local-time" class="ea-timezone-time"></span>
+                    </button>
+
+                    <div id="timezone-picker" class="ea-timezone-picker" hidden>
+                        <div class="ea-timezone-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="timezone-picker-title">
+                            <div class="ea-timezone-picker-header">
+                                <strong id="timezone-picker-title"><?= lang('timezone') ?></strong>
+                                <button type="button" class="ea-timezone-picker-close" id="timezone-picker-close">
+                                    <span class="visually-hidden"><?= lang('close') ?></span>
+                                    <i class="fas fa-times" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <label class="visually-hidden" for="timezone-picker-search"><?= lang('search_timezones') ?></label>
+                            <input type="search" id="timezone-picker-search" class="ea-timezone-picker-search" placeholder="<?= e(lang('search_timezones')) ?>" autocomplete="off">
+                            <div id="timezone-picker-list" class="ea-timezone-picker-list" role="listbox" aria-label="<?= e(lang('timezone')) ?>"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

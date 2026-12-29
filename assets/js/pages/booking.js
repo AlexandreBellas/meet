@@ -134,12 +134,180 @@ App.Pages.Booking = (function () {
         }
     }
 
+    function timezoneDisplayName(timezone) {
+        const optionText = $selectTimezone.find('option').filter((index, option) => option.value === timezone).text();
+        const label = optionText || timezone || lang('timezone');
+
+        return label.replace(/\s*\([+-]\d{2}:\d{2}\)\s*$/, '') || label;
+    }
+
+    function formatTimezoneClock(timezone) {
+        const timeFormat = vars('time_format') === 'regular' ? 'h:mm A' : 'HH:mm';
+
+        return moment.tz ? moment.tz(timezone).format(timeFormat) : moment().format(timeFormat);
+    }
+
     function updateTimezoneClock() {
         const timezone = $selectTimezone.val() || vars('default_timezone') || 'UTC';
-        const timeFormat = vars('time_format') === 'regular' ? 'h:mm A' : 'HH:mm';
-        const localTime = moment.tz ? moment.tz(timezone).format(timeFormat) : moment().format(timeFormat);
 
-        $('#timezone-local-time').text(`(${localTime})`);
+        $('#timezone-picker-label').text(timezoneDisplayName(timezone));
+        $('#timezone-local-time').text(`(${formatTimezoneClock(timezone)})`);
+    }
+
+    function closeTimezonePicker() {
+        $('#timezone-picker').prop('hidden', true);
+        $('#timezone-picker-button').attr('aria-expanded', 'false');
+    }
+
+    function renderTimezonePicker(query) {
+        const $list = $('#timezone-picker-list');
+        const selected = $selectTimezone.val();
+        const needle = String(query || '')
+            .trim()
+            .toLowerCase();
+
+        $list.empty();
+
+        $selectTimezone.find('optgroup').each((index, group) => {
+            const $group = $(group);
+            const region = $group.attr('label') || '';
+            const $matches = $group.find('option').filter((optionIndex, option) => {
+                if (!needle) {
+                    return true;
+                }
+
+                const haystack = `${region} ${option.value} ${option.text}`.toLowerCase();
+                return haystack.includes(needle);
+            });
+
+            if (!$matches.length) {
+                return;
+            }
+
+            $list.append(
+                $('<div/>', {
+                    'class': 'ea-timezone-picker-group',
+                    'text': region,
+                }),
+            );
+
+            $matches.each((optionIndex, option) => {
+                const value = option.value;
+                const $option = $('<button/>', {
+                    'type': 'button',
+                    'class': 'ea-timezone-picker-option' + (value === selected ? ' is-selected' : ''),
+                    'role': 'option',
+                    'aria-selected': value === selected ? 'true' : 'false',
+                    'data-value': value,
+                });
+
+                $option.append($('<span/>', {'class': 'ea-timezone-picker-name', 'text': option.text}));
+                $option.append(
+                    $('<span/>', {
+                        'class': 'ea-timezone-picker-time',
+                        'text': formatTimezoneClock(value),
+                    }),
+                );
+                $list.append($option);
+            });
+        });
+
+        if (!$list.children().length) {
+            $list.append($('<p/>', {'class': 'ea-timezone-picker-empty', 'text': lang('no_records_found')}));
+        }
+    }
+
+    function openTimezonePicker() {
+        renderTimezonePicker('');
+        $('#timezone-picker-search').val('');
+        $('#timezone-picker').prop('hidden', false);
+        $('#timezone-picker-button').attr('aria-expanded', 'true');
+        $('#timezone-picker-search').trigger('focus');
+
+        const selected = document.querySelector('.ea-timezone-picker-option.is-selected');
+        if (selected) {
+            selected.scrollIntoView({block: 'nearest'});
+        }
+    }
+
+    function chooseTimezone(timezone) {
+        if (!timezone || !$selectTimezone.find('option').filter((index, option) => option.value === timezone).length) {
+            return;
+        }
+
+        $selectTimezone.val(timezone).trigger('change');
+        closeTimezonePicker();
+        $('#timezone-picker-button').trigger('focus');
+    }
+
+    function initializeTimezonePicker() {
+        if (!$('#timezone-picker-button').length) {
+            return;
+        }
+
+        $('#select-timezone').addClass('ea-timezone-select-enhanced');
+        $('#timezone-picker-button').prop('hidden', false);
+        updateTimezoneClock();
+
+        $('#timezone-picker-button').on('click', () => {
+            if ($('#timezone-picker').prop('hidden')) {
+                openTimezonePicker();
+            } else {
+                closeTimezonePicker();
+            }
+        });
+
+        $('#timezone-picker-close').on('click', () => {
+            closeTimezonePicker();
+            $('#timezone-picker-button').trigger('focus');
+        });
+
+        $('#timezone-picker').on('click', (event) => {
+            if (event.target.id === 'timezone-picker') {
+                closeTimezonePicker();
+                $('#timezone-picker-button').trigger('focus');
+            }
+        });
+
+        $('#timezone-picker-search').on('input', (event) => {
+            renderTimezonePicker(event.currentTarget.value);
+        });
+
+        $('#timezone-picker-list').on('click', '.ea-timezone-picker-option', (event) => {
+            chooseTimezone($(event.currentTarget).data('value'));
+        });
+
+        $('#timezone-picker').on('keydown', (event) => {
+            const $options = $('#timezone-picker-list .ea-timezone-picker-option');
+            const currentIndex = $options.index(document.activeElement);
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeTimezonePicker();
+                $('#timezone-picker-button').trigger('focus');
+                return;
+            }
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (!$options.length) {
+                    return;
+                }
+
+                const nextIndex =
+                    event.key === 'ArrowDown'
+                        ? Math.min($options.length - 1, currentIndex + 1)
+                        : Math.max(0, currentIndex <= 0 ? 0 : currentIndex - 1);
+                $options.eq(nextIndex).trigger('focus');
+            }
+        });
+
+        $(document).on('keydown', (event) => {
+            if (event.key === 'Escape' && !$('#timezone-picker').prop('hidden')) {
+                closeTimezonePicker();
+                $('#timezone-picker-button').trigger('focus');
+            }
+        });
     }
 
     function syncChoiceVisibility() {
@@ -261,6 +429,7 @@ App.Pages.Booking = (function () {
         const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const isTimezoneSupported = $selectTimezone.find(`option[value="${browserTimezone}"]`).length > 0;
         $selectTimezone.val(isTimezoneSupported ? browserTimezone : vars('default_timezone') || 'UTC');
+        initializeTimezonePicker();
         updateTimezoneClock();
         window.setInterval(updateTimezoneClock, 30000);
 
@@ -769,57 +938,10 @@ App.Pages.Booking = (function () {
         $('#booking-summary-datetime').text(formattedSelectedDate);
         $('#booking-datetime-row').prop('hidden', false);
 
-        $('#appointment-details').html(`
-            <div>
-                <div class="mb-2 fw-semibold">
-                    ${App.Utils.String.escapeHtml(serviceOptionText)}
-                </div>
-                <div class="mb-2 text-muted">
-                    ${App.Utils.String.escapeHtml(providerOptionText)}
-                </div>
-                <div class="mb-2">
-                    <i class="fas fa-calendar-day me-2" aria-hidden="true"></i>
-                    ${formattedSelectedDate}
-                </div>
-                <div class="mb-2">
-                    <i class="fas fa-clock me-2" aria-hidden="true"></i>
-                    ${service.duration} ${lang('minutes')}
-                </div>
-                <div class="mb-2">
-                    <i class="fas fa-globe me-2" aria-hidden="true"></i>
-                    ${App.Utils.String.escapeHtml(timezoneOptionText)}
-                </div>
-                <div class="mb-2" ${!Number(service.price) ? 'hidden' : ''}>
-                    <i class="fas fa-cash-register me-2" aria-hidden="true"></i>
-                    ${Number(service.price).toFixed(2)} ${App.Utils.String.escapeHtml(service.currency)}
-                </div>
-            </div>
-        `);
-
-        const fullName = App.Utils.String.escapeHtml($customerName.val());
-        const email = App.Utils.String.escapeHtml($email.val());
         const nameParts = splitCustomerName($customerName.val());
 
         $firstName.val(nameParts.firstName);
         $lastName.val(nameParts.lastName);
-
-        $('#customer-details').html(
-            fullName || email
-                ? `
-            <div>
-                <div class="mb-2 fw-semibold">
-                    ${lang('contact_info')}
-                </div>
-                <div class="mb-2 text-muted" ${!fullName ? 'hidden' : ''}>
-                    ${fullName}
-                </div>
-                <div class="mb-2" ${!email ? 'hidden' : ''}>
-                    ${email}
-                </div>
-            </div>
-        `
-                : '',
-        );
 
         const data = {};
 
@@ -919,6 +1041,7 @@ App.Pages.Booking = (function () {
             $email.val(customer.email);
             if (customer.timezone) {
                 $selectTimezone.val(customer.timezone);
+                updateTimezoneClock();
             }
             const appointmentNotes = appointment.notes !== null ? appointment.notes : '';
             $notes.val(appointmentNotes);
