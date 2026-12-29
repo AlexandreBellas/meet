@@ -193,6 +193,8 @@ class Caldav extends EA_Controller
             // Sync each appointment with CalDAV Calendar by following the project's sync protocol (see documentation).
 
             foreach ($local_events as $local_event) {
+                ensure_database_connection();
+
                 if (str_contains((string) $local_event['id_caldav_calendar'], 'RECURRENCE')) {
                     continue;
                 }
@@ -221,6 +223,7 @@ class Caldav extends EA_Controller
 
                     $local_event['id_caldav_calendar'] = $caldav_event_id;
 
+                    ensure_database_connection();
                     $events_model->save($local_event); // Save the CalDAV Calendar ID.
 
                     continue;
@@ -230,6 +233,8 @@ class Caldav extends EA_Controller
 
                 try {
                     $caldav_event = $CI->caldav_sync->get_event($provider, $local_event['id_caldav_calendar']);
+
+                    ensure_database_connection();
 
                     if (!$caldav_event || $caldav_event['status'] === 'CANCELLED') {
                         throw new Exception('Event is cancelled, remove the record from Easy!Appointments.');
@@ -297,10 +302,13 @@ class Caldav extends EA_Controller
                 }
             }
 
+            ensure_database_connection();
+
             $CI->appointments_model->delete_caldav_recurring_events($start_date_time, $end_date_time, $provider['id']);
 
             foreach ($caldav_events as $caldav_event) {
                 try {
+                    ensure_database_connection();
                     if ($caldav_event['status'] === 'CANCELLED') {
                         continue;
                     }
@@ -369,9 +377,11 @@ class Caldav extends EA_Controller
                 }
             }
 
-            json_response([
-                'success' => true,
-            ]);
+            if (!is_cli()) {
+                json_response([
+                    'success' => true,
+                ]);
+            }
         } catch (GuzzleException $e) {
             $status_code = 0;
             $body = '';
@@ -392,6 +402,10 @@ class Caldav extends EA_Controller
                     ($body ? ' Body: ' . $body : ''),
             );
 
+            if (is_cli()) {
+                throw $e;
+            }
+
             $message = $status_code === 401 ? lang('invalid_credentials_provided') : $e->getMessage();
 
             json_response(
@@ -410,6 +424,10 @@ class Caldav extends EA_Controller
                     $e->getMessage(),
             );
 
+            if (is_cli()) {
+                throw $e;
+            }
+
             // Keep the exception type, so that json_exception() answers with a "bad request" and the calendar page
             // can tell a connection setting that needs fixing apart from a server that is merely unreachable.
             json_exception(new InvalidArgumentException('CalDAV Sync: ' . $e->getMessage(), $e->getCode(), $e));
@@ -418,6 +436,10 @@ class Caldav extends EA_Controller
                 'error',
                 'CalDAV - Sync completed with an error (provider ID "' . $provider_id . '"): ' . $e->getMessage(),
             );
+
+            if (is_cli()) {
+                throw $e;
+            }
 
             // Re-wrap so json_exception() prefixes the user-visible message with the
             // "CalDAV Sync" label (untranslated, so the user knows the failure comes

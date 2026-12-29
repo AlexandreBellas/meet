@@ -73,6 +73,7 @@ class Synchronization
 
                     $appointment['id_google_calendar'] = $google_event->getId();
 
+                    ensure_database_connection();
                     $this->CI->appointments_model->save($appointment);
                 } else {
                     $this->CI->google_sync->update_appointment($appointment, $provider, $service, $customer, $settings);
@@ -91,6 +92,7 @@ class Synchronization
                     $customer,
                 );
 
+                ensure_database_connection();
                 $this->CI->appointments_model->save($appointment);
             } catch (Throwable $e) {
                 $this->log_sync_failure('appointment', $appointment['id'] ?? null, 'CalDAV', $e);
@@ -142,6 +144,7 @@ class Synchronization
 
                     $unavailability['id_google_calendar'] = $google_event->getId();
 
+                    ensure_database_connection();
                     $this->CI->unavailabilities_model->save($unavailability);
                 } else {
                     $this->CI->google_sync->update_unavailability($provider, $unavailability);
@@ -158,6 +161,7 @@ class Synchronization
                     $provider,
                 );
 
+                ensure_database_connection();
                 $this->CI->unavailabilities_model->save($unavailability);
             } catch (Throwable $e) {
                 $this->log_sync_failure('unavailability', $unavailability['id'] ?? null, 'CalDAV', $e);

@@ -55,6 +55,8 @@ $db['default']['password'] = Config::DB_PASSWORD;
 $db['default']['database'] = Config::DB_NAME;
 $db['default']['dbdriver'] = 'mysqli';
 $db['default']['dbprefix'] = 'ea_';
+// Keep this off. A persistent CLI connection can be closed by the host while a
+// sync is waiting on Google, and the next query then fails with "server has gone away".
 $db['default']['pconnect'] = false;
 $db['default']['db_debug'] = true;
 $db['default']['cache_on'] = false;
