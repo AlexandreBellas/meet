@@ -5,6 +5,10 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ## [Unreleased]
 
+### Fixed
+
+- The public time slot hover and keyboard focus outline is no longer clipped by the Select Time list
+
 ### Changed
 
 - The public booking page now uses a two-step flow: pick a date and time, then enter details and confirm, with a single service and provider selected automatically
