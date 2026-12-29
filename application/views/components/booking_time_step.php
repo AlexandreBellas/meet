@@ -9,7 +9,7 @@
 
 <div id="wizard-frame-1" class="wizard-frame ea-wizard-frame">
     <div class="frame-container">
-        <h2 class="frame-title"><?= lang('appointment_date_and_time') ?></h2>
+        <h2 class="frame-title"><?= lang('select_date_and_time') ?></h2>
 
         <div id="booking-choices" class="ea-booking-choices" hidden>
             <div class="ea-choice-field">
@@ -77,28 +77,22 @@
         <div class="ea-schedule">
             <div class="ea-schedule-calendar">
                 <div id="select-date" class="mx-auto"></div>
-            </div>
 
-            <div class="ea-schedule-slots">
-                <div class="mb-3">
-                    <label for="select-timezone" class="form-label"><?= lang('timezone') ?></label>
+                <div class="ea-timezone-inline">
+                    <i class="fas fa-globe" aria-hidden="true"></i>
+                    <label class="visually-hidden" for="select-timezone"><?= lang('timezone') ?></label>
                     <?php component('timezone_dropdown', [
-                        'attributes' => 'id="select-timezone" class="form-select" value="UTC"',
+                        'attributes' => 'id="select-timezone" class="ea-timezone-select" value="UTC"',
                         'grouped_timezones' => $grouped_timezones,
                     ]); ?>
+                    <span id="timezone-local-time" class="ea-timezone-time"></span>
                 </div>
+            </div>
 
+            <div class="ea-schedule-slots" id="schedule-slots" hidden>
                 <p class="ea-slots-heading" id="available-hours-label"><?= lang('select_time') ?></p>
                 <div id="available-hours" class="ea-available-hours" role="listbox" aria-labelledby="available-hours-label"></div>
             </div>
         </div>
-    </div>
-
-    <div class="command-buttons ea-command-buttons">
-        <span></span>
-        <button type="button" id="button-next-1" class="btn button-next btn-primary" data-step_index="1">
-            <?= lang('next') ?>
-            <i class="fas fa-chevron-right ms-2" aria-hidden="true"></i>
-        </button>
     </div>
 </div>

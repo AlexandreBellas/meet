@@ -7,12 +7,11 @@
 ?>
 
 <div id="header" class="ea-booking-header">
-    <div id="company-name" class="ea-booking-brand">
-        <img src="<?= e(vars('company_logo') ?: base_url('assets/img/logo.png')) ?>" alt="" id="company-logo">
+    <div id="company-name" class="ea-booking-brand visually-hidden">
         <span><?= e($company_name) ?></span>
     </div>
 
-    <ol id="steps" class="ea-booking-steps" aria-label="<?= lang('appointment_confirmation') ?>">
+    <ol id="steps" class="ea-booking-steps visually-hidden" aria-label="<?= lang('appointment_confirmation') ?>">
         <li id="step-1" class="book-step ea-step active-step" aria-current="step">
             <span class="ea-step-index">1</span>
             <span class="ea-step-label"><?= lang('appointment_date_and_time') ?></span>
