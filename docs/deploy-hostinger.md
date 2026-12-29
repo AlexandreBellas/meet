@@ -4,7 +4,7 @@ The GitHub Actions workflow in `.github/workflows/deploy.yaml` builds the app, r
 
 The workflow runs on every push to `main`, and it can also be started by hand with **workflow_dispatch**. Do not start a deploy until the secrets below exist.
 
-The zip includes the CI-generated `config.php` and does not include runtime files under `storage/`. The SSH step unpacks the zip into a staging directory, then runs `rsync --delete` into the document root. Sessions, logs, cache, backups, and uploads stay on the server. Files removed from a release are deleted. The document root directory is not renamed, because Hostinger serves the site from that path.
+The zip includes the CI-generated `config.php` and does not include runtime files under `storage/`. The zip is uploaded to `~/.meet-deploy` in the SSH home directory, with mode `700`, and never to `public_html`. The SSH step unpacks it into a staging directory under `~/.meet-deploy`, then runs `rsync --delete` into the document root. Sessions, logs, cache, backups, and uploads stay on the server. Files removed from a release are deleted. The document root directory is not renamed, because Hostinger serves the site from that path.
 
 A failed unpack can leave the previous release in place, or a mix of files if `rsync` stops halfway. Re-run the workflow. The workflow concurrency setting cancels an older in-progress deploy of the same ref.
 

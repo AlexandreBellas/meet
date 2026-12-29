@@ -4,8 +4,8 @@
 # mod_rewrite must be enabled. If the app is installed in a subdirectory,
 # set RewriteBase to that folder, for example: RewriteBase /meet/
 
-# Block direct HTTP access to configuration, dependency metadata, and VCS files.
-<FilesMatch "^(config\.php|config-sample\.php|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|gulpfile\.js|\.env.*|.*\.(md|yml|yaml|lock))$">
+# Block direct HTTP access to configuration, dependency metadata, archives, scripts, and VCS files.
+<FilesMatch "^(config\.php|config-sample\.php|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|gulpfile\.js|\.env.*|.*\.(md|yml|yaml|lock|zip|sql|sh))$">
     <IfModule authz_core_module>
         Require all denied
     </IfModule>
@@ -21,6 +21,12 @@
     # also block vendor/, storage runtime data, and repository metadata.
     RewriteRule ^(?:application|system|vendor|\.git|\.github)(?:/|$) - [F,L]
     RewriteRule ^storage/(?:backups|cache|logs|sessions|uploads)(?:/|$) - [F,L]
+
+    # Deny dotfiles and dot-directories such as .meet-deploy. Keep .well-known
+    # reachable so certificate challenges still work. /30min and asset paths
+    # do not start a segment with a dot, so they are unchanged.
+    RewriteRule ^\.well-known(?:/|$) - [L]
+    RewriteRule (^|/)\. - [F,L]
 
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
