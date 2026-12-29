@@ -304,7 +304,10 @@ class Google extends EA_Controller
                                 ? (string) $google_event->getDescription()
                                 : trim($google_event_summary . ' ' . $google_event->getDescription());
                     } else {
-                        $google_event_notes = $google_event->getDescription();
+                        $google_event_notes = $CI->google_sync->notes_from_appointment_description(
+                            $google_event->getDescription(),
+                            $customer,
+                        );
                     }
 
                     $is_different =
