@@ -10,8 +10,9 @@
 /**
  * Meeting labels.
  *
- * Public meeting URLs use a slug of the service name. A service named "30min"
- * is booked at /30min. Labels never replace an existing controller or route.
+ * Public meeting URLs use the service URL label when one is set. If the label
+ * is empty, the slugified service name is used. The service name remains the
+ * public display title. Labels never replace an existing controller or route.
  */
 class Meeting_labels
 {
@@ -92,6 +93,64 @@ class Meeting_labels
     }
 
     /**
+     * Return the label a service should use before uniqueness fallbacks.
+     *
+     * @param array<string, mixed> $service
+     */
+    public function label_for_service(array $service): string
+    {
+        $slug = trim((string) ($service['slug'] ?? ''));
+
+        if ($slug !== '' && $this->is_valid($slug) && !$this->is_reserved($slug)) {
+            return $slug;
+        }
+
+        return $this->slugify((string) ($service['name'] ?? ''));
+    }
+
+    /**
+     * Validate an admin-entered URL label.
+     *
+     * An empty label is allowed and falls back to the slugified service name.
+     *
+     * @param array<int, array<string, mixed>> $services
+     *
+     * @return string|null Error code: invalid, reserved, or duplicate.
+     */
+    public function admin_label_error(string $label, array $services, ?int $current_id = null): ?string
+    {
+        $label = trim($label);
+
+        if ($label === '') {
+            return null;
+        }
+
+        if (!$this->is_valid($label)) {
+            return 'invalid';
+        }
+
+        if ($this->is_reserved($label)) {
+            return 'reserved';
+        }
+
+        $assigned = $this->assign_labels($services);
+
+        foreach ($services as $service) {
+            $id = (int) ($service['id'] ?? 0);
+
+            if ($current_id !== null && $id === $current_id) {
+                continue;
+            }
+
+            if (($assigned[$id] ?? null) === $label || trim((string) ($service['slug'] ?? '')) === $label) {
+                return 'duplicate';
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Assign a unique public label to each service.
      *
      * @param array<int, array<string, mixed>> $services
@@ -105,7 +164,7 @@ class Meeting_labels
 
         foreach ($services as $service) {
             $id = (int) ($service['id'] ?? 0);
-            $base = $this->slugify((string) ($service['name'] ?? ''));
+            $base = $this->label_for_service($service);
 
             if ($base === '' || !$this->is_valid($base) || $this->is_reserved($base) || isset($used[$base])) {
                 $suffix = '-' . $id;

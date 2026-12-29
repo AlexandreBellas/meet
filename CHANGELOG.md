@@ -15,6 +15,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - The public details step asks guests to share notes that can help prepare the meeting, and no longer repeats the appointment summary beside the form
 - The public details step is titled Meeting summary
 - Public meetings can be opened with a short link such as /30min, and the home page lists the available meeting types
+- Each service can have its own public URL label, separate from the meeting title shown to guests
 
 ## [1.6.1] - 2026-10-12
 

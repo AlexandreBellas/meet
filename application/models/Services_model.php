@@ -37,6 +37,7 @@ class Services_model extends EA_Model
     protected array $api_resource = [
         'id' => 'id',
         'name' => 'name',
+        'slug' => 'slug',
         'duration' => 'duration',
         'price' => 'price',
         'currency' => 'currency',
@@ -61,6 +62,11 @@ class Services_model extends EA_Model
     public function save(array $service): int
     {
         $this->validate($service);
+
+        if (array_key_exists('slug', $service)) {
+            $slug = trim((string) $service['slug']);
+            $service['slug'] = $slug === '' ? null : $slug;
+        }
 
         if (empty($service['id'])) {
             return $this->insert($service);
@@ -140,6 +146,23 @@ class Services_model extends EA_Model
             throw new InvalidArgumentException(
                 'The provided attendants number is invalid: ' . ($service['attendants_number'] ?? ''),
             );
+        }
+
+        $slug = trim((string) ($service['slug'] ?? ''));
+
+        if ($slug !== '') {
+            $this->load->library('meeting_labels');
+
+            $services = $this->db->select('id, name, slug')->get('services')->result_array();
+            $error = $this->meeting_labels->admin_label_error(
+                $slug,
+                $services,
+                !empty($service['id']) ? (int) $service['id'] : null,
+            );
+
+            if ($error !== null) {
+                throw new InvalidArgumentException('The provided service URL label is ' . $error . '.');
+            }
         }
 
         // Make sure the provided providers exist in the database.
@@ -504,6 +527,7 @@ class Services_model extends EA_Model
         $encoded_resource = [
             'id' => array_key_exists('id', $service) ? (int) $service['id'] : null,
             'name' => $service['name'],
+            'slug' => $service['slug'] ?? null,
             'duration' => (int) $service['duration'],
             'price' => (float) $service['price'],
             'currency' => $service['currency'],
@@ -535,6 +559,10 @@ class Services_model extends EA_Model
 
         if (array_key_exists('name', $service)) {
             $decoded_resource['name'] = $service['name'];
+        }
+
+        if (array_key_exists('slug', $service)) {
+            $decoded_resource['slug'] = $service['slug'];
         }
 
         if (array_key_exists('duration', $service)) {

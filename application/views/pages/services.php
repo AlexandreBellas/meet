@@ -72,6 +72,14 @@
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="slug">
+                    <?= lang('url_label') ?>
+                </label>
+                <input id="slug" class="form-control" maxlength="64" disabled>
+                <div class="form-text"><?= lang('url_label_hint') ?></div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="duration">
                     <?= lang('duration_minutes') ?>
                     <span class="text-danger" hidden>*</span>

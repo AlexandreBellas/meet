@@ -2403,6 +2403,9 @@ components:
                     type: integer
                 name:
                     type: string
+                slug:
+                    type: string
+                    nullable: true
                 duration:
                     type: integer
                 price:
@@ -2442,6 +2445,9 @@ components:
             properties:
                 name:
                     type: string
+                slug:
+                    type: string
+                    nullable: true
                 duration:
                     type: integer
                 price:
