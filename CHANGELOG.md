@@ -7,7 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
-- Public bookings are limited per email, per IP address, and per day, and the booking page only offers times from 4 hours ahead through the next 60 days
+- Public bookings are limited to 5 per email and 5 per IP address in 7 days, and the booking page only offers times from 4 hours ahead through the next 30 days
 
 ### Fixed
 

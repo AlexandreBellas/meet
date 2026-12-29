@@ -7,9 +7,9 @@ Public booking is limited so automated requests cannot fill the calendar.
 | Limit | Default | Where to change it |
 | --- | --- | --- |
 | Minimum notice | 240 minutes | Settings, Business Logic, book advance timeout |
-| Booking horizon | 60 days | Settings, Business Logic, future booking limit |
-| Bookings per email | 3 in 7 days | Settings, Business Logic |
-| Bookings per IP address | 3 in 7 days | Settings, Business Logic |
+| Booking horizon | 30 days | Settings, Business Logic, future booking limit |
+| Bookings per email | 5 in 7 days | Settings, Business Logic |
+| Bookings per IP address | 5 in 7 days | Settings, Business Logic |
 | Daily booking cap | 10 per provider day | Settings, Business Logic |
 | Availability lookups | 60 per minute per IP | Code only |
 | Booking requests | 5 per 10 minutes per IP | Code only |
