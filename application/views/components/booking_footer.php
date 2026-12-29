@@ -25,8 +25,8 @@
 
         <span class="footer-options">
             <button type="button" id="select-language" class="ea-language-button">
-                <i class="fas fa-language me-2" aria-hidden="true"></i>
-                <?= ucfirst(config('language')) ?>
+                <i class="fas fa-language" aria-hidden="true"></i>
+                <span><?= ucfirst(config('language')) ?></span>
             </button>
         </span>
     </small>

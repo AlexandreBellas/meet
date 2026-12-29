@@ -736,13 +736,15 @@ App.Pages.Booking = (function () {
 
         if (service?.location) {
             $('#booking-summary-location').text(service.location);
+            $('#booking-location-row').prop('hidden', false);
         } else {
-            $('#booking-summary-location').text(lang('meeting_details_after_confirmation'));
+            $('#booking-location-row').prop('hidden', true);
         }
+
+        $('#booking-timezone-row').prop('hidden', false);
 
         if (!$availableHours.find('.selected-hour').text()) {
             $('#booking-datetime-row').prop('hidden', true);
-            $('#booking-timezone-row').prop('hidden', true);
             return;
         }
 
@@ -766,7 +768,6 @@ App.Pages.Booking = (function () {
 
         $('#booking-summary-datetime').text(formattedSelectedDate);
         $('#booking-datetime-row').prop('hidden', false);
-        $('#booking-timezone-row').prop('hidden', false);
 
         $('#appointment-details').html(`
             <div>
