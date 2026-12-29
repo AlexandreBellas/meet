@@ -248,6 +248,60 @@ body.ea-public .ea-booking-main {
     min-width: 0;
 }
 
+body.ea-public .ea-meeting-types {
+    padding: 2rem 1.75rem 2.25rem;
+}
+
+body.ea-public .ea-meeting-types-host {
+    margin-bottom: 1.5rem;
+}
+
+body.ea-public .ea-meeting-type-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+body.ea-public .ea-meeting-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    color: #111827;
+    text-decoration: none;
+    background: #fff;
+}
+
+body.ea-public .ea-meeting-type:hover,
+body.ea-public .ea-meeting-type:focus-visible {
+    border-color: var(--ea-accent);
+    background: var(--ea-accent-soft);
+    outline: none;
+}
+
+body.ea-public .ea-meeting-type-name {
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+body.ea-public .ea-meeting-type-duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #4b5563;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.ea-public .ea-meeting-types-empty {
+    color: #4b5563;
+}
+
 body.ea-public .ea-booking-choices {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

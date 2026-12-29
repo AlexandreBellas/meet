@@ -112,6 +112,55 @@ class Booking extends EA_Controller
             return;
         }
 
+        $this->render_booking_page();
+    }
+
+    /**
+     * Resolve a clean meeting URL such as /30min.
+     *
+     * CodeIgniter calls this for paths that do not match an existing controller.
+     * Existing routes therefore keep precedence, and unknown labels get a 404.
+     */
+    public function meeting_label(): void
+    {
+        method('get');
+
+        if (!is_app_installed()) {
+            redirect('installation');
+
+            return;
+        }
+
+        $segments = $this->uri->segment_array();
+
+        if (count($segments) !== 1) {
+            $this->render_meeting_not_found();
+
+            return;
+        }
+
+        $label = (string) $segments[1];
+
+        $this->load->library('meeting_labels');
+
+        if (!$this->meeting_labels->is_valid($label) || $this->meeting_labels->is_reserved($label)) {
+            $this->render_meeting_not_found();
+
+            return;
+        }
+
+        $this->requested_meeting_label = $label;
+        $this->render_booking_page();
+    }
+
+    private ?string $requested_meeting_label = null;
+
+    /**
+     * Render the public booking page, a meeting list, or a labeled meeting.
+     */
+    private function render_booking_page(): void
+    {
+
         allow_iframe_embedding(); // The booking page is designed to be embeddable in third-party sites.
 
         $company_name = setting('company_name');
@@ -146,6 +195,37 @@ class Booking extends EA_Controller
 
         $available_services = $this->services_model->get_available_services(true);
         $available_providers = $this->providers_model->get_available_providers(true);
+
+        $this->load->library('meeting_labels');
+
+        if ($this->requested_meeting_label !== null) {
+            $selected_service = $this->meeting_labels->find_service(
+                $available_services,
+                $this->requested_meeting_label,
+            );
+
+            if ($selected_service === null) {
+                $this->render_meeting_not_found();
+
+                return;
+            }
+
+            $available_services = [$selected_service];
+            $available_providers = array_values(
+                array_filter($available_providers, function (array $provider) use ($selected_service) {
+                    return in_array((int) $selected_service['id'], array_map('intval', $provider['services'] ?? []), true);
+                }),
+            );
+        } elseif (empty(html_vars('appointment_hash')) && count($available_services) > 1) {
+            $this->render_meeting_list(
+                $available_services,
+                (string) $company_name,
+                (string) $company_logo,
+                (string) $company_color,
+            );
+
+            return;
+        }
 
         foreach ($available_providers as &$available_provider) {
             // Only expose the required provider data.
@@ -347,6 +427,79 @@ class Booking extends EA_Controller
         ]);
 
         $this->load->view('pages/booking');
+    }
+
+    /**
+     * Show the public list of bookable meeting types.
+     *
+     * @param array<int, array<string, mixed>> $available_services
+     */
+    private function render_meeting_list(
+        array $available_services,
+        string $company_name,
+        string $company_logo,
+        string $company_color,
+    ): void {
+        allow_iframe_embedding();
+
+        $labels = $this->meeting_labels->assign_labels($available_services);
+        $meetings = [];
+
+        foreach ($available_services as $service) {
+            $id = (int) $service['id'];
+            $label = $labels[$id] ?? '';
+
+            if ($label === '' || !$this->meeting_labels->is_valid($label)) {
+                continue;
+            }
+
+            $meetings[] = [
+                'name' => (string) $service['name'],
+                'duration' => (int) $service['duration'],
+                'url' => rtrim(base_url(), '/') . '/' . $label,
+            ];
+        }
+
+        html_vars([
+            'company_name' => $company_name,
+            'company_logo' => $company_logo,
+            'company_color' => $company_color === '#ffffff' ? '' : $company_color,
+            'theme' => 'default',
+            'meetings' => $meetings,
+            'display_login_button' => setting('display_login_button'),
+            'legal_notice_url' => setting('legal_notice_url'),
+            'imprint_url' => setting('imprint_url'),
+        ]);
+
+        $this->load->view('pages/meeting_types');
+    }
+
+    /**
+     * Show a public 404 page for an unknown or unsafe meeting label.
+     */
+    private function render_meeting_not_found(): void
+    {
+        $this->output->set_status_header(404);
+
+        html_vars([
+            'show_message' => true,
+            'page_title' => lang('meeting_not_found'),
+            'message_title' => lang('meeting_not_found'),
+            'message_text' => lang('meeting_not_found_message'),
+            'message_icon' => base_url('assets/img/error.png'),
+            'company_name' => setting('company_name'),
+            'company_logo' => setting('company_logo'),
+            'company_color' => setting('company_color') === '#ffffff' ? '' : setting('company_color'),
+            'theme' => 'default',
+            'google_analytics_code' => setting('google_analytics_code'),
+            'matomo_analytics_url' => setting('matomo_analytics_url'),
+            'matomo_analytics_site_id' => setting('matomo_analytics_site_id'),
+            'display_login_button' => setting('display_login_button'),
+            'legal_notice_url' => setting('legal_notice_url'),
+            'imprint_url' => setting('imprint_url'),
+        ]);
+
+        $this->load->view('pages/booking_message');
     }
 
     /**

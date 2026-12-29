@@ -14,6 +14,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - Guests can search and change the booking timezone from the line under the calendar
 - The public details step asks guests to share notes that can help prepare the meeting, and no longer repeats the appointment summary beside the form
 - The public details step is titled Meeting summary
+- Public meetings can be opened with a short link such as /30min, and the home page lists the available meeting types
 
 ## [1.6.1] - 2026-10-12
 
