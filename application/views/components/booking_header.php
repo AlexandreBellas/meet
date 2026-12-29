@@ -18,7 +18,7 @@
         </li>
         <li id="step-2" class="book-step ea-step">
             <span class="ea-step-index">2</span>
-            <span class="ea-step-label"><?= lang('customer_information') ?></span>
+            <span class="ea-step-label"><?= lang('meeting_summary') ?></span>
         </li>
     </ol>
 </div>

@@ -64,7 +64,7 @@ body.ea-public .ea-account-card {
     border: 1px solid var(--ea-public-border);
     border-radius: var(--ea-public-radius);
     box-shadow: var(--ea-public-shadow);
-    overflow: hidden;
+    overflow: visible;
 }
 
 body.ea-public #book-appointment-wizard #header.ea-booking-header {
@@ -469,10 +469,10 @@ body.ea-public .ea-schedule-calendar .flatpickr-day.nextMonthDay::before {
 }
 
 body.ea-public .ea-timezone-inline {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
     width: fit-content;
     max-width: 100%;
     margin: 1.1rem auto 0;
@@ -481,33 +481,128 @@ body.ea-public .ea-timezone-inline {
     font-weight: 600;
 }
 
-body.ea-public .ea-timezone-inline i,
-body.ea-public .ea-timezone-inline svg {
+body.ea-public .ea-timezone-select-enhanced {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+body.ea-public .ea-timezone-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    border: 0;
+    background: transparent;
+    color: #111827;
+    font-weight: 600;
+    padding: 0.2rem 0.15rem;
+}
+
+body.ea-public .ea-timezone-trigger i,
+body.ea-public .ea-timezone-trigger svg {
     width: 0.95rem;
     height: 0.95rem;
     color: #4b5563;
     flex: 0 0 auto;
 }
 
-body.ea-public .ea-timezone-select {
-    width: auto !important;
-    max-width: min(240px, 70vw);
-    min-height: 32px;
-    border: 0;
-    background-color: transparent;
-    background-position: right 0.15rem center;
-    padding: 0 1.05rem 0 0;
-    font-weight: 600;
-    color: #111827;
-    box-shadow: none;
-    field-sizing: content;
+body.ea-public .ea-timezone-caret,
+body.ea-public .ea-timezone-trigger .fa-caret-down {
+    width: 0.7rem;
+    height: 0.7rem;
 }
 
 body.ea-public .ea-timezone-time {
-    margin-left: 0.1rem;
+    margin-left: 0.05rem;
     color: #4b5563;
     font-weight: 600;
     white-space: nowrap;
+}
+
+body.ea-public .ea-timezone-picker {
+    position: absolute;
+    z-index: 30;
+    bottom: calc(100% + 0.45rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(360px, 86vw);
+}
+
+body.ea-public .ea-timezone-picker-sheet {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(17, 24, 39, 0.14);
+    overflow: hidden;
+}
+
+body.ea-public .ea-timezone-picker-header {
+    display: none;
+}
+
+body.ea-public .ea-timezone-picker-search {
+    width: calc(100% - 1.2rem);
+    margin: 0.6rem;
+    min-height: 42px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 0.45rem 0.75rem;
+}
+
+body.ea-public .ea-timezone-picker-list {
+    max-height: 280px;
+    overflow: auto;
+    padding: 0 0.35rem 0.45rem;
+}
+
+body.ea-public .ea-timezone-picker-group {
+    padding: 0.55rem 0.7rem 0.25rem;
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+body.ea-public .ea-timezone-picker-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    color: #111827;
+    font-weight: 600;
+}
+
+body.ea-public .ea-timezone-picker-option:hover,
+body.ea-public .ea-timezone-picker-option:focus-visible,
+body.ea-public .ea-timezone-picker-option.is-selected {
+    background: var(--ea-accent-soft);
+    color: var(--ea-accent);
+    outline: none;
+}
+
+body.ea-public .ea-timezone-picker-time {
+    color: #4b5563;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.ea-public .ea-timezone-picker-empty {
+    margin: 0.75rem;
+    color: #6b7280;
 }
 
 body.ea-public .ea-slots-heading {
@@ -564,19 +659,9 @@ body.ea-public #available-hours .ea-slot-next {
     font-weight: 700;
 }
 
-body.ea-public .ea-details-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
-    gap: 1.5rem;
-    align-items: start;
-}
-
-body.ea-public .ea-details-summary {
-    background: #fff;
-    border: 0;
-    border-left: 1px solid #eceaf4;
-    border-radius: 0;
-    padding: 0.25rem 0 0.25rem 1.25rem;
+body.ea-public .ea-details-form {
+    width: 100%;
+    max-width: 32rem;
 }
 
 body.ea-public .ea-summary-heading {
@@ -710,8 +795,7 @@ body.ea-public .ea-language-button:focus-visible {
 
 @media (max-width: 991.98px) {
     body.ea-public .ea-booking-body,
-    body.ea-public .ea-schedule,
-    body.ea-public .ea-details-layout {
+    body.ea-public .ea-schedule {
         grid-template-columns: 1fr;
     }
 
@@ -741,10 +825,8 @@ body.ea-public .ea-language-button:focus-visible {
         text-align: left;
     }
 
-    body.ea-public .ea-details-summary {
-        border-left: 0;
-        border-top: 1px solid #eceaf4;
-        padding: 1rem 0 0;
+    body.ea-public .ea-details-form {
+        max-width: none;
     }
 }
 
@@ -774,5 +856,49 @@ body.ea-public .ea-language-button:focus-visible {
     body.ea-public .ea-command-buttons form,
     body.ea-public #book-appointment-submit {
         width: 100%;
+    }
+
+    body.ea-public .ea-timezone-picker {
+        position: fixed;
+        inset: 0;
+        left: 0;
+        top: 0;
+        transform: none;
+        width: 100%;
+        background: rgba(17, 24, 39, 0.35);
+        display: flex;
+        align-items: flex-end;
+    }
+
+    body.ea-public .ea-timezone-picker[hidden] {
+        display: none;
+    }
+
+    body.ea-public .ea-timezone-picker-sheet {
+        width: 100%;
+        max-height: 78vh;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.ea-public .ea-timezone-picker-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1rem 0.2rem;
+    }
+
+    body.ea-public .ea-timezone-picker-close {
+        border: 0;
+        background: transparent;
+        color: #4b5563;
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    body.ea-public .ea-timezone-picker-list {
+        max-height: none;
+        flex: 1 1 auto;
     }
 }

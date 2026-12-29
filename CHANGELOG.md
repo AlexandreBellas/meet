@@ -11,6 +11,9 @@ developers to maintain and readjust their custom modifications on the main proje
 - The public booking form now asks only for name, email and notes, and the public pages use a simpler layout without the Easy!Appointments credit or login button
 - The public date and time step now uses a two-pane layout, with time slots appearing after a day is selected
 - The public calendar day numbers are centered in their buttons, and the booking details panel shows duration, date, and timezone with aligned icons
+- Guests can search and change the booking timezone from the line under the calendar
+- The public details step asks guests to share notes that can help prepare the meeting, and no longer repeats the appointment summary beside the form
+- The public details step is titled Meeting summary
 
 ## [1.6.1] - 2026-10-12
 
