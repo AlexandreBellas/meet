@@ -1,14 +1,12 @@
 # Deploy to Hostinger
 
-The GitHub Actions workflow in `.github/workflows/deploy.yaml` builds the app, runs PHPUnit, and uploads the built files over FTP. SSH is not used.
+The GitHub Actions workflow in `.github/workflows/deploy.yaml` builds the app, runs PHPUnit, uploads one zip over SCP, and unpacks it over SSH. FTP is not used.
 
 The workflow runs on every push to `main`, and it can also be started by hand with **workflow_dispatch**. Do not start a deploy until the secrets below exist.
 
-FTP uploads changed files and deletes removed files in the code directories. It does not delete server-side runtime data under `storage/`: uploads, logs, sessions, backups, and cache. `config.php` is generated in CI from the repository secrets and uploaded on every deploy, so a rotated secret takes effect on the next deploy.
+The zip includes the CI-generated `config.php` and does not include runtime files under `storage/`. The SSH step unpacks the zip into a staging directory, then runs `rsync --delete` into the document root. Sessions, logs, cache, backups, and uploads stay on the server. Files removed from a release are deleted. The document root directory is not renamed, because Hostinger serves the site from that path.
 
-A failed FTP upload can leave a mix of old and new files. Re-run the workflow. The workflow concurrency setting cancels an older in-progress deploy of the same ref.
-
-Set `FTP_SERVER` to the Hostinger server hostname shown in hPanel (for example `ftp://srvNNNN.hstgr.io`), not `ftp.<domain>`. Hostinger's FTPS certificate is issued for `*.hstgr.io`, so a custom hostname fails the hostname check. The workflow keeps the action defaults for certificate and hostname verification, and it forces TLS so the login cannot fall back to cleartext.
+A failed unpack can leave the previous release in place, or a mix of files if `rsync` stops halfway. Re-run the workflow. The workflow concurrency setting cancels an older in-progress deploy of the same ref.
 
 ## Repository secrets
 
@@ -22,23 +20,25 @@ Add these in **Settings → Secrets and variables → Actions**:
 | `DB_PASSWORD` | Database password |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `FTP_SERVER` | Hostinger server hostname from hPanel, for example `ftp://srvNNNN.hstgr.io`. Do not use `ftp.<domain>`. |
-| `FTP_USERNAME` | FTP user |
-| `FTP_PASSWORD` | FTP password |
-| `FTP_REMOTE_DIR` | Optional. Remote directory for the site. Leave unset if the FTP account already opens in `public_html`. Otherwise set the path, for example `domains/meet.alebatistella.com/public_html`. |
+| `SSH_REMOTE_HOST` | SSH host from hPanel, for example `srvNNNN.hstgr.io` or the server IP |
+| `SSH_REMOTE_USER` | SSH username from hPanel, for example `u787668067` |
+| `SSH_REMOTE_PASSWORD` | SSH password set on the SSH Access page |
+| `SSH_REMOTE_PORT` | SSH port from hPanel. Hostinger shared hosting uses `65002`. |
+| `SSH_REMOTE_PATH` | Absolute path of the site document root, for example `/home/u787668067/domains/meet.alebatistella.com/public_html` |
 
-`config.php` is generated during the workflow and is gitignored. It is never committed.
+`config.php` is generated during the workflow and is gitignored. It is never committed, and the deploy does not print it.
 
-SSH secrets are not required.
+FTP secrets are not required.
 
 ## One-time Hostinger setup
 
 1. Create the website and point `meet.alebatistella.com` at it.
 2. Create the MySQL database and user, and grant the user access to that database.
-3. Enable FTP for the hosting account. Point the FTP account at the site `public_html`, or set `FTP_REMOTE_DIR`. Copy the FTP hostname from hPanel (`srvNNNN.hstgr.io`) into `FTP_SERVER`.
-4. Leave Apache `mod_rewrite` enabled so the root `.htaccess` can serve `/30min`.
-5. In hPanel, open **PHP Configuration** for `meet.alebatistella.com` and select **PHP 8.3** or newer. The production packages can run on PHP 8.2, but the locked PHPUnit suite and this deploy workflow require PHP 8.3.
-6. Make sure `storage/` and its subdirectories are writable by the PHP user. FTP creates them as the hosting account, which is the same user on Hostinger shared hosting.
+3. In hPanel, open **Websites → Manage → Advanced → SSH Access** and enable SSH. Copy the host, username, and port from that page into `SSH_REMOTE_HOST`, `SSH_REMOTE_USER`, and `SSH_REMOTE_PORT`. Set the SSH password and store it as `SSH_REMOTE_PASSWORD`.
+4. Set `SSH_REMOTE_PATH` to the absolute `public_html` path for `meet.alebatistella.com`. On Hostinger this is usually `/home/<ssh-user>/domains/meet.alebatistella.com/public_html`.
+5. Leave Apache `mod_rewrite` enabled so the root `.htaccess` can serve `/30min`.
+6. In hPanel, open **PHP Configuration** for `meet.alebatistella.com` and select **PHP 8.3** or newer. The production packages can run on PHP 8.2, but the locked PHPUnit suite and this deploy workflow require PHP 8.3.
+7. Make sure `storage/` and its subdirectories are writable by the PHP user. SSH creates them as the hosting account, which is the same user on Hostinger shared hosting.
 
 ## One-time Google Cloud setup
 

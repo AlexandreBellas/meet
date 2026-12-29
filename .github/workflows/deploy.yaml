@@ -101,16 +101,52 @@ jobs:
             cp storage/$dir/index.html deploy-package/storage/$dir/
           done
 
-      - name: Upload via FTP
-        uses: airvzxf/ftp-deployment-action@latest
+      - name: Build release archive
+        env:
+          ARCHIVE: meet-${{ github.sha }}.zip
+        run: |
+          set -euo pipefail
+          rm -rf release
+          mkdir -p release
+          (
+            cd deploy-package
+            zip -qr "../release/${ARCHIVE}" .
+          )
+          unzip -Z1 "release/${ARCHIVE}" | grep -qx 'config.php'
+          unzip -Z1 "release/${ARCHIVE}" | grep -qx 'index.php'
+          unzip -Z1 "release/${ARCHIVE}" | grep -qx '.htaccess'
+          # The remote login shell may not be bash. Wrap the deploy script so pipefail still applies.
+          {
+            echo "exec bash -s <<'MEET_DEPLOY'"
+            cat .github/scripts/deploy-remote.sh
+            echo "MEET_DEPLOY"
+          } > release/deploy-remote-ssh.sh
+
+      - name: Upload archive over SSH
+        uses: appleboy/scp-action@v1.0.0
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          user: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local_dir: './deploy-package'
-          remote_dir: ${{ secrets.FTP_REMOTE_DIR || './' }}
-          delete: 'true'
-          exclude: 'storage/sessions/ea_session*, storage/logs/log-*, storage/cache/HTML, storage/cache/rate_limit*, storage/backups/*.sql, storage/backups/*.zip, storage/backups/*.gz, storage/uploads/*'
-          # Require FTPS. Certificate and hostname checks stay at the action defaults.
-          # FTP_SERVER must be the hPanel hostname (e.g. srvNNNN.hstgr.io): the cert is for *.hstgr.io.
-          lftp_settings: 'set ftp:ssl-force true; set ftp:ssl-protect-data true;'
+          host: ${{ secrets.SSH_REMOTE_HOST }}
+          username: ${{ secrets.SSH_REMOTE_USER }}
+          password: ${{ secrets.SSH_REMOTE_PASSWORD }}
+          port: ${{ secrets.SSH_REMOTE_PORT }}
+          source: release/meet-*.zip
+          target: ${{ secrets.SSH_REMOTE_PATH }}
+          strip_components: 1
+          overwrite: true
+          command_timeout: 15m
+
+      # rsync --delete from a staging directory. public_html stays in place, and
+      # storage runtime files are excluded so they survive the release.
+      - name: Unpack archive and swap release
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          SSH_REMOTE_PATH: ${{ secrets.SSH_REMOTE_PATH }}
+          ARCHIVE: meet-${{ github.sha }}.zip
+        with:
+          host: ${{ secrets.SSH_REMOTE_HOST }}
+          username: ${{ secrets.SSH_REMOTE_USER }}
+          password: ${{ secrets.SSH_REMOTE_PASSWORD }}
+          port: ${{ secrets.SSH_REMOTE_PORT }}
+          command_timeout: 15m
+          envs: SSH_REMOTE_PATH,ARCHIVE
+          script_path: release/deploy-remote-ssh.sh
