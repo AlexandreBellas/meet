@@ -7,9 +7,12 @@
     <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
+    <?php $public_page_title = sprintf(lang('page_title_meet_person'), 'Alexandre Batistella'); ?>
+    <meta property="og:title" content="<?= e($public_page_title) ?>"/>
+
     <?php slot('meta'); ?>
 
-    <title><?= vars('page_title') ?> | Easy!Appointments</title>
+    <title><?= e($public_page_title) ?></title>
 
     <link rel="icon" type="image/svg+xml" href="<?= asset_url('assets/img/favicon.svg') ?>">
     <link rel="icon" type="image/x-icon" href="<?= asset_url('assets/img/favicon.ico') ?>">

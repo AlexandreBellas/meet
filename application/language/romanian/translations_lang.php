@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Romanian
 $lang['page_title'] = 'Programeaza întâlniri cu';
+$lang['page_title_meet_person'] = 'Întâlnire cu %s';
 $lang['service_and_provider'] = 'Selecteaza Serviciul si Furnizorul';
 $lang['select_service'] = 'Selecteaza Serviciul';
 $lang['select_provider'] = 'Selecteaza Furnizor';

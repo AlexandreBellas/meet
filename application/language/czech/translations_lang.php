@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Czech
 $lang['page_title'] = 'Rezervace schůzky s';
+$lang['page_title_meet_person'] = 'Schůzka s %s';
 $lang['service_and_provider'] = 'Výběr služby a poskytovatele';
 $lang['select_service'] = 'Vyberte službu';
 $lang['select_provider'] = 'Vyberte poskytovatele';

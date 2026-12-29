@@ -14,9 +14,11 @@ developers to maintain and readjust their custom modifications on the main proje
 - The public time slot hover and keyboard focus outline is no longer clipped by the Select Time list
 - Google Calendar invitations now identify the guest by email and ask Google to send the invitation and cancellation emails
 - The booking confirmation page no longer shows the Go To Booking Page button
+- The console sync command reconnects to MySQL after Google Calendar calls, reports the real error, and refuses to overlap another sync run
 
 ### Changed
 
+- The public booking pages use a localized browser tab title, Meet Alexandre Batistella in English and the matching phrase in each other language
 - The site favicon is now the calendar emoji on the public booking pages and in the backend
 - Availability lookups, booking requests, login attempts, and password reset requests are rate limited, and the REST API stays off until it is enabled in Settings
 - The public booking page now uses a two-step flow: pick a date and time, then enter details and confirm, with a single service and provider selected automatically

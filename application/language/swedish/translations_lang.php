@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Swedish
 $lang['page_title'] = 'Boka tid med ...';
+$lang['page_title_meet_person'] = 'Möte med %s';
 $lang['service_and_provider'] = 'Välj tjänst och utförare';
 $lang['select_service'] = 'Välj tjänst';
 $lang['select_provider'] = 'Välj utförare';

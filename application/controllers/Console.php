@@ -143,17 +143,57 @@ class Console extends EA_Controller
      */
     public function sync(): void
     {
-        $providers = $this->providers_model->get();
-
-        foreach ($providers as $provider) {
-            if (filter_var($provider['settings']['google_sync'], FILTER_VALIDATE_BOOLEAN)) {
-                Google::sync((string) $provider['id']);
-            }
-
-            if (filter_var($provider['settings']['caldav_sync'], FILTER_VALIDATE_BOOLEAN)) {
-                Caldav::sync((string) $provider['id']);
-            }
+        try {
+            $lock = acquire_console_sync_lock();
+        } catch (Throwable $e) {
+            fwrite(STDERR, 'Sync failed: ' . $e->getMessage() . PHP_EOL);
+            exit(1);
         }
+
+        if ($lock === false) {
+            fwrite(STDERR, "Sync is already running.\n");
+            exit(1);
+        }
+
+        $failed = false;
+
+        try {
+            ensure_database_connection();
+
+            $providers = $this->providers_model->get();
+
+            foreach ($providers as $provider) {
+                try {
+                    ensure_database_connection();
+
+                    if (filter_var($provider['settings']['google_sync'], FILTER_VALIDATE_BOOLEAN)) {
+                        Google::sync((string) $provider['id']);
+                    }
+
+                    if (filter_var($provider['settings']['caldav_sync'], FILTER_VALIDATE_BOOLEAN)) {
+                        Caldav::sync((string) $provider['id']);
+                    }
+                } catch (Throwable $e) {
+                    $failed = true;
+                    fwrite(
+                        STDERR,
+                        'Sync failed for provider ID ' . $provider['id'] . ': ' . $e->getMessage() . PHP_EOL,
+                    );
+                }
+            }
+        } catch (Throwable $e) {
+            fwrite(STDERR, 'Sync failed: ' . $e->getMessage() . PHP_EOL);
+            exit(1);
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+
+        if ($failed) {
+            exit(1);
+        }
+
+        fwrite(STDOUT, "Sync completed.\n");
     }
 
     /**

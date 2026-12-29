@@ -74,6 +74,8 @@ php index.php console sync
 
 **Tip:** Set this up as a [cron job](https://en.wikipedia.org/wiki/Cron) to run automatically (e.g. every hour) so your calendars stay up to date without manual work.
 
+A successful run prints `Sync completed.` and exits with code 0. A failed run prints the real error to standard error and exits with code 1. If another sync is already running, the command exits with code 1 and does not start a second sync.
+
 ### Cleanup
 
 Runs storage and data cleanup tasks:

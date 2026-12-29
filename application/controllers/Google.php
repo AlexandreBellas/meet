@@ -83,6 +83,8 @@ class Google extends EA_Controller
 
             $CI->google_sync->refresh_token($google_token['refresh_token']);
 
+            ensure_database_connection();
+
             // Fetch provider's appointments that belong to the sync time period.
             $sync_past_days = $provider['settings']['sync_past_days'];
 
@@ -130,6 +132,8 @@ class Google extends EA_Controller
                 $existing_google_events = null;
             }
 
+            ensure_database_connection();
+
             $extract_google_event_range = function ($google_event) use ($provider_timezone): ?array {
                 if ($google_event->getStart() === null || $google_event->getEnd() === null) {
                     return null;
@@ -153,6 +157,8 @@ class Google extends EA_Controller
 
             // Sync each appointment with Google Calendar by following the project's sync protocol (see documentation).
             foreach ($local_events as $local_event) {
+                ensure_database_connection();
+
                 if (!$local_event['is_unavailability']) {
                     $service = $CI->services_model->find($local_event['id_services']);
                     $customer = $CI->customers_model->find($local_event['id_users_customer']);
@@ -214,6 +220,7 @@ class Google extends EA_Controller
                     }
 
                     if ($matched_google_event !== null) {
+                        ensure_database_connection();
                         $local_event = $events_model->find($local_event['id']);
                         $local_event['id_google_calendar'] = $matched_google_event->getId();
                         $events_model->save($local_event);
@@ -232,6 +239,8 @@ class Google extends EA_Controller
                         $google_event = $CI->google_sync->add_unavailability($provider, $local_event);
                     }
 
+                    ensure_database_connection();
+
                     $local_event = $events_model->find($local_event['id']);
 
                     $local_event['id_google_calendar'] = $google_event->getId();
@@ -245,6 +254,8 @@ class Google extends EA_Controller
 
                 try {
                     $google_event = $CI->google_sync->get_event($provider, $local_event['id_google_calendar']);
+
+                    ensure_database_connection();
 
                     if ($google_event->getStatus() == 'cancelled') {
                         throw new Exception('Event is cancelled, remove the record from Easy!Appointments.');
@@ -359,7 +370,10 @@ class Google extends EA_Controller
                 }
             }
 
+            ensure_database_connection();
+
             foreach ($google_events->getItems() as $google_event) {
+                ensure_database_connection();
                 if ($google_event->getStatus() === 'cancelled') {
                     continue;
                 }
@@ -442,14 +456,20 @@ class Google extends EA_Controller
                 $CI->unavailabilities_model->save($local_event);
             }
 
-            json_response([
-                'success' => true,
-            ]);
+            if (!is_cli()) {
+                json_response([
+                    'success' => true,
+                ]);
+            }
         } catch (Throwable $e) {
             log_message(
                 'error',
                 'Google - Sync completed with an error (provider ID "' . $provider_id . '"): ' . $e->getMessage(),
             );
+
+            if (is_cli()) {
+                throw $e;
+            }
 
             if ($e->getCode() === 401) {
                 json_response(

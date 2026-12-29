@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Arabic
 $lang['page_title'] = 'احجز موعد مع';
+$lang['page_title_meet_person'] = 'لقاء مع %s';
 $lang['service_and_provider'] = 'اختر الخدمة والمزود';
 $lang['select_service'] = 'اختر الخدمة';
 $lang['select_provider'] = 'اختر المزود';

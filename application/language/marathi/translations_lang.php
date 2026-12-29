@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Marathi
 $lang['page_title'] = 'अपॉईंटमेंट बुक करा';
+$lang['page_title_meet_person'] = '%s यांच्यासोबत भेट';
 $lang['service_and_provider'] = 'प्रदाता आणि सेवा निवडा';
 $lang['select_service'] = 'सेवा निवडा';
 $lang['select_provider'] = ' व्यवस्थापक निवडा';

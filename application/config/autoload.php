@@ -68,6 +68,7 @@ $autoload['helper'] = [
     'asset',
     'client_ip',
     'config',
+    'database',
     'date',
     'debug',
     'env',

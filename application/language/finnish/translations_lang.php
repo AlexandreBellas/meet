@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Finnish
 $lang['page_title'] = 'Varaa aika';
+$lang['page_title_meet_person'] = 'Tapaaminen: %s';
 $lang['service_and_provider'] = 'Valitse palvelu ja henkilö';
 $lang['select_service'] = 'Valitse palvelupaketti';
 $lang['select_provider'] = 'Valitse henkilö';

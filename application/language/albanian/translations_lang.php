@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Shqip
 $lang['page_title'] = 'Rezervoni Takim Me';
+$lang['page_title_meet_person'] = 'Takim me %s';
 $lang['service_and_provider'] = 'Shërbimi & Ofruesi';
 $lang['select_service'] = 'Zgjidh Shërbimin';
 $lang['select_provider'] = 'Zgjidh Ofruesin';

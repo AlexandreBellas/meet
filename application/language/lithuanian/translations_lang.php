@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Lithuanian
 $lang['page_title'] = 'Registravimasis vizitui – ';
+$lang['page_title_meet_person'] = 'Susitikimas su %s';
 $lang['service_and_provider'] = 'Paslauga ir paslaugos teikėjas';
 $lang['select_service'] = 'Pasirinkite paslaugą';
 $lang['select_provider'] = 'Pasirinkite teikėją';
