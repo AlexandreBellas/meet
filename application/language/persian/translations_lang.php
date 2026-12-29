@@ -606,3 +606,14 @@ $lang['caldav_sync_failed_unreachable'] = 'دسترسی به سرور CalDAV م�
 $lang['caldav_private_host_warning'] = 'این سرور در یک شبکه خصوصی است. با اتصال، میزبان آن به نشانی‌های اتصال مجاز افزوده می‌شود.';
 $lang['caldav_allow_host_and_connect'] = 'اجازه بده و متصل شو';
 // End
+$lang['booking_limit_reached'] = 'این رزرو اکنون قابل انجام نیست. لطفاً بعداً دوباره تلاش کنید.';
+$lang['login_locked'] = 'تلاش‌های ورود بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید.';
+$lang['booking_limit_per_email'] = 'Bookings per email';
+$lang['booking_limit_per_email_hint'] = 'Maximum future bookings one email address can create in the limit window. Gmail dots and plus tags count as the same address.';
+$lang['booking_limit_per_ip'] = 'Bookings per IP address';
+$lang['booking_limit_per_ip_hint'] = 'Maximum future bookings one IP address can create in the limit window.';
+$lang['booking_limit_window_days'] = 'Booking limit window (days)';
+$lang['booking_daily_cap'] = 'Daily booking cap';
+$lang['booking_daily_cap_hint'] = 'Maximum new bookings that can be created in one day, counted in the provider timezone.';
+$lang['api_enabled'] = 'Enable the REST API';
+$lang['api_enabled_hint'] = 'Leave this off unless another system needs the API. When it is off, API requests are rejected.';

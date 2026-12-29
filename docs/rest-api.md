@@ -8,6 +8,10 @@ The project includes a ready-made [OpenAPI file](https://raw.githubusercontent.c
 
 Learn more about OpenAPI at [swagger.io](https://swagger.io).
 
+## Enable the API
+
+The REST API is off by default. Turn on **Enable the REST API** under Settings, API before sending requests. While it is off, API requests return 404.
+
 ## Authentication
 
 Every API request must include authentication. There are two options:

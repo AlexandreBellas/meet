@@ -606,3 +606,14 @@ $lang['caldav_sync_failed_unreachable'] = 'Server CalDAV se nepodařilo kontakto
 $lang['caldav_private_host_warning'] = 'Tento server je v privátní síti. Připojením se jeho hostitel přidá mezi povolené adresy připojení.';
 $lang['caldav_allow_host_and_connect'] = 'Povolit a připojit';
 // End
+$lang['booking_limit_reached'] = 'Tuto rezervaci teď nelze dokončit. Zkuste to prosím později.';
+$lang['login_locked'] = 'Příliš mnoho pokusů o přihlášení. Zkuste to prosím později.';
+$lang['booking_limit_per_email'] = 'Bookings per email';
+$lang['booking_limit_per_email_hint'] = 'Maximum future bookings one email address can create in the limit window. Gmail dots and plus tags count as the same address.';
+$lang['booking_limit_per_ip'] = 'Bookings per IP address';
+$lang['booking_limit_per_ip_hint'] = 'Maximum future bookings one IP address can create in the limit window.';
+$lang['booking_limit_window_days'] = 'Booking limit window (days)';
+$lang['booking_daily_cap'] = 'Daily booking cap';
+$lang['booking_daily_cap_hint'] = 'Maximum new bookings that can be created in one day, counted in the provider timezone.';
+$lang['api_enabled'] = 'Enable the REST API';
+$lang['api_enabled_hint'] = 'Leave this off unless another system needs the API. When it is off, API requests are rejected.';

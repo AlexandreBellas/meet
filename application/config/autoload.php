@@ -66,6 +66,7 @@ $autoload['libraries'] = ['database', 'session'];
 $autoload['helper'] = [
     'array',
     'asset',
+    'client_ip',
     'config',
     'database',
     'date',

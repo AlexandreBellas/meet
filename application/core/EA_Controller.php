@@ -90,7 +90,7 @@ class EA_Controller extends CI_Controller
         $this->load_common_html_vars();
         $this->load_common_script_vars();
 
-        rate_limit($this->input->ip_address());
+        rate_limit(client_ip());
     }
 
     private function ensure_user_exists()

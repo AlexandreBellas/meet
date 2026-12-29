@@ -101,7 +101,7 @@
                                 <?= lang('timeout_minutes') ?>
                             </label>
                             <input id="book-advance-timeout" data-field="book_advance_timeout" class="form-control"
-                                   type="number" min="15">
+                                   type="number" min="0">
                             <div class="form-text text-muted">
                                 <small>
                                     <?= lang('book_advance_timeout_hint') ?>
@@ -116,11 +116,48 @@
                                 <?= lang('limit_days') ?>
                             </label>
                             <input id="future-booking-limit" data-field="future_booking_limit" class="form-control"
-                                   type="number" min="15">
+                                   type="number" min="1">
                             <div class="form-text text-muted">
                                 <small>
                                     <?= lang('future_booking_limit_hint') ?>
                                 </small>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 fw-light"><?= lang('booking_limit_per_email') ?></h5>
+
+                        <div class="mb-5">
+                            <input id="booking-limit-per-email" data-field="booking_limit_per_email" class="form-control"
+                                   type="number" min="0">
+                            <div class="form-text text-muted">
+                                <small><?= lang('booking_limit_per_email_hint') ?></small>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 fw-light"><?= lang('booking_limit_per_ip') ?></h5>
+
+                        <div class="mb-5">
+                            <input id="booking-limit-per-ip" data-field="booking_limit_per_ip" class="form-control"
+                                   type="number" min="0">
+                            <div class="form-text text-muted">
+                                <small><?= lang('booking_limit_per_ip_hint') ?></small>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 fw-light"><?= lang('booking_limit_window_days') ?></h5>
+
+                        <div class="mb-5">
+                            <input id="booking-limit-window-days" data-field="booking_limit_window_days" class="form-control"
+                                   type="number" min="1">
+                        </div>
+
+                        <h5 class="mb-3 fw-light"><?= lang('booking_daily_cap') ?></h5>
+
+                        <div class="mb-5">
+                            <input id="booking-daily-cap" data-field="booking_daily_cap" class="form-control"
+                                   type="number" min="0">
+                            <div class="form-text text-muted">
+                                <small><?= lang('booking_daily_cap_hint') ?></small>
                             </div>
                         </div>
 

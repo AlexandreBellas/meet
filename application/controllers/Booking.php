@@ -512,6 +512,8 @@ class Booking extends EA_Controller
 
             allow_iframe_embedding(); // Reached from the booking page which may be embedded in an iframe.
 
+            rate_limit(client_ip(), 5, 600, 'booking-register');
+
             $disable_booking = setting('disable_booking');
 
             if ($disable_booking) {
@@ -610,6 +612,15 @@ class Booking extends EA_Controller
             $provider = $this->providers_model->find($appointment['id_users_provider']);
 
             $service = $this->services_model->find($appointment['id_services']);
+
+            if (!$manage_mode) {
+                $this->load->library('booking_limits');
+                $this->booking_limits->assert_can_book(
+                    (string) ($customer['email'] ?? ''),
+                    client_ip(),
+                    (string) ($provider['timezone'] ?? date_default_timezone_get()),
+                );
+            }
 
             $require_captcha = (bool) setting('require_captcha');
 
@@ -718,6 +729,10 @@ class Booking extends EA_Controller
             $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
 
             $this->appointments_model->only($appointment, $this->allowed_appointment_fields);
+
+            if (!$manage_mode) {
+                $appointment['booking_ip'] = client_ip();
+            }
 
             $appointment_id = $this->appointments_model->save($appointment);
             $appointment = $this->appointments_model->find($appointment_id);
@@ -919,6 +934,8 @@ class Booking extends EA_Controller
 
             allow_iframe_embedding(); // Called from the booking page which may be embedded in an iframe.
 
+            rate_limit(client_ip(), 60, 60, 'booking-availability');
+
             $disable_booking = setting('disable_booking');
 
             if ($disable_booking) {
@@ -1010,6 +1027,8 @@ class Booking extends EA_Controller
             method('get');
 
             allow_iframe_embedding(); // Called from the booking page which may be embedded in an iframe.
+
+            rate_limit(client_ip(), 60, 60, 'booking-availability');
 
             $disable_booking = setting('disable_booking');
 

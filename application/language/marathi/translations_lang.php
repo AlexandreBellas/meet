@@ -606,3 +606,14 @@ $lang['caldav_sync_failed_unreachable'] = 'CalDAV सर्व्हरशी �
 $lang['caldav_private_host_warning'] = 'हा सर्व्हर खाजगी नेटवर्कवर आहे. जोडणी केल्यास त्याचे होस्ट अनुमत जोडणी URL मध्ये जोडले जाईल.';
 $lang['caldav_allow_host_and_connect'] = 'परवानगी द्या आणि जोडा';
 // End
+$lang['booking_limit_reached'] = 'ही बुकिंग आत्ता पूर्ण होऊ शकत नाही. कृपया नंतर पुन्हा प्रयत्न करा.';
+$lang['login_locked'] = 'लॉगिनचे खूप प्रयत्न झाले. कृपया नंतर पुन्हा प्रयत्न करा.';
+$lang['booking_limit_per_email'] = 'Bookings per email';
+$lang['booking_limit_per_email_hint'] = 'Maximum future bookings one email address can create in the limit window. Gmail dots and plus tags count as the same address.';
+$lang['booking_limit_per_ip'] = 'Bookings per IP address';
+$lang['booking_limit_per_ip_hint'] = 'Maximum future bookings one IP address can create in the limit window.';
+$lang['booking_limit_window_days'] = 'Booking limit window (days)';
+$lang['booking_daily_cap'] = 'Daily booking cap';
+$lang['booking_daily_cap_hint'] = 'Maximum new bookings that can be created in one day, counted in the provider timezone.';
+$lang['api_enabled'] = 'Enable the REST API';
+$lang['api_enabled_hint'] = 'Leave this off unless another system needs the API. When it is off, API requests are rejected.';
