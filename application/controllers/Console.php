@@ -32,18 +32,23 @@ class Console extends EA_Controller
             exit('No direct script access allowed');
         }
 
-        parent::__construct();
+        try {
+            parent::__construct();
 
-        $this->load->dbutil();
+            $this->load->dbutil();
 
-        $this->load->library('instance');
-        $this->load->library('cleanup');
+            $this->load->library('instance');
+            $this->load->library('cleanup');
 
-        $this->load->model('admins_model');
-        $this->load->model('customers_model');
-        $this->load->model('providers_model');
-        $this->load->model('services_model');
-        $this->load->model('settings_model');
+            $this->load->model('admins_model');
+            $this->load->model('customers_model');
+            $this->load->model('providers_model');
+            $this->load->model('services_model');
+            $this->load->model('settings_model');
+        } catch (Throwable $e) {
+            fwrite(STDERR, 'Console failed: ' . $e->getMessage() . PHP_EOL);
+            exit(1);
+        }
     }
 
     /**
@@ -88,7 +93,14 @@ class Console extends EA_Controller
      */
     public function migrate(string $type = ''): void
     {
-        $this->instance->migrate($type);
+        try {
+            $this->instance->migrate($type);
+        } catch (Throwable $e) {
+            fwrite(STDERR, 'Migration failed: ' . $e->getMessage() . PHP_EOL);
+            exit(1);
+        }
+
+        fwrite(STDOUT, "Migration completed.\n");
     }
 
     /**

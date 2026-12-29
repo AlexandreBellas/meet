@@ -19,6 +19,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Changed
 
+- The Hostinger deploy now runs database migrations over SSH after the new files are published
 - The public booking pages use a localized browser tab title, Meet Alexandre Batistella in English and the matching phrase in each other language
 - The site favicon is now the calendar emoji on the public booking pages and in the backend
 - Availability lookups, booking requests, login attempts, and password reset requests are rate limited, and the REST API stays off until it is enabled in Settings
