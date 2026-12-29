@@ -2,6 +2,7 @@
 // Slovak
 $lang['page_title'] = 'Rezervácie';
 $lang['page_title_meet_person'] = 'Stretnutie s %s';
+$lang['booking_preview_description'] = 'Rád sa porozprávam. Vyber si čas, ktorý ti vyhovuje.';
 $lang['service_and_provider'] = 'Vyberte si službu a pracovníka';
 $lang['select_service'] = 'Vyberte si službu';
 $lang['select_provider'] = 'Vyberte si pracovníka';

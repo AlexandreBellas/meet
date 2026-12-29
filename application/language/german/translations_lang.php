@@ -2,6 +2,7 @@
 // German
 $lang['page_title'] = 'Vereinbaren Sie einen Termin mit';
 $lang['page_title_meet_person'] = 'Termin mit %s';
+$lang['booking_preview_description'] = 'Ich würde mich freuen, mit dir zu sprechen. Such dir eine Zeit aus, die dir passt.';
 $lang['service_and_provider'] = 'Dienstleistung & Anbieter';
 $lang['select_service'] = 'Auswahl der Dienstleistung';
 $lang['select_provider'] = 'Auswahl des Anbieters';

@@ -2,6 +2,7 @@
 // Hebrew
 $lang['page_title'] = 'קבע פגישה עם';
 $lang['page_title_meet_person'] = 'פגישה עם %s';
+$lang['booking_preview_description'] = 'אשמח לשוחח. בחר זמן שמתאים לך.';
 $lang['service_and_provider'] = 'בחירת שירות וספק';
 $lang['select_service'] = 'בחירת שירות';
 $lang['select_provider'] = 'בחירת ספק';

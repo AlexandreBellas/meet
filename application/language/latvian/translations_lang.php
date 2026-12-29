@@ -2,6 +2,7 @@
 // Latvian
 $lang['page_title'] = 'Pierakstīties uz tikšanos ar';
 $lang['page_title_meet_person'] = 'Tikšanās ar %s';
+$lang['booking_preview_description'] = 'Labprāt parunātu. Izvēlies laiku, kas tev der.';
 $lang['service_and_provider'] = 'Pakalpojums un pakalpojumu sniedzējs';
 $lang['select_service'] = 'Izvēlieties pakalpojumu';
 $lang['select_provider'] = 'Izvēlieties pakalpojumu sniedzēju';

@@ -2,6 +2,7 @@
 // Dutch
 $lang['page_title'] = 'Boek afspraak met';
 $lang['page_title_meet_person'] = 'Afspraak met %s';
+$lang['booking_preview_description'] = 'Ik praat graag even. Kies een tijd die jou uitkomt.';
 $lang['service_and_provider'] = 'Kies een dienst en een medewerker';
 $lang['select_service'] = 'Kies een dienst';
 $lang['select_provider'] = 'Kies een medewerker';

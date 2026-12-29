@@ -2,6 +2,7 @@
 // Finnish
 $lang['page_title'] = 'Varaa aika';
 $lang['page_title_meet_person'] = 'Tapaaminen: %s';
+$lang['booking_preview_description'] = 'Jutellaan mielelläni. Valitse aika, joka sopii sinulle.';
 $lang['service_and_provider'] = 'Valitse palvelu ja henkilö';
 $lang['select_service'] = 'Valitse palvelupaketti';
 $lang['select_provider'] = 'Valitse henkilö';

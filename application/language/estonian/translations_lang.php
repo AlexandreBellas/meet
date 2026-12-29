@@ -2,6 +2,7 @@
 // Estonian
 $lang['page_title'] = 'Broneeri aeg';
 $lang['page_title_meet_person'] = 'Kohtumine: %s';
+$lang['booking_preview_description'] = 'Vestleksin hea meelega. Vali aeg, mis sulle sobib.';
 $lang['service_and_provider'] = 'Vali teenus ja isik';
 $lang['select_service'] = 'Vali teenus';
 $lang['select_provider'] = 'Vali isik';

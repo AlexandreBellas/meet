@@ -2,6 +2,7 @@
 // Hindi
 $lang['page_title'] = 'नअपॉइंटमेंट बुक करें';
 $lang['page_title_meet_person'] = '%s के साथ मुलाकात';
+$lang['booking_preview_description'] = 'मुझे बात करके खुशी होगी। अपने हिसाब से कोई समय चुन लीजिए।';
 $lang['service_and_provider'] = 'प्रदान करनेवाला और सेवा का चयन करें';
 $lang['select_service'] = 'सेवा का चयन करें';
 $lang['select_provider'] = ' प्रबन्धक का चयन करें';

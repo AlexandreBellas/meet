@@ -19,6 +19,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Changed
 
+- Public booking link previews use the company logo, a short invitation, and a square summary card
 - The Hostinger deploy now runs database migrations over SSH after the new files are published
 - The public booking pages use a localized browser tab title, Meet Alexandre Batistella in English and the matching phrase in each other language
 - The site favicon is now the calendar emoji on the public booking pages and in the backend

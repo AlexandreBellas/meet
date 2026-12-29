@@ -2,6 +2,7 @@
 // Turkish
 $lang['page_title'] = 'Randevu Alınacak Kişi';
 $lang['page_title_meet_person'] = '%s ile görüşme';
+$lang['booking_preview_description'] = 'Konuşmayı çok isterim. Sana uyan bir saat seç.';
 $lang['service_and_provider'] = 'Hizmet ve Hizmet Sağlayıcıyı Seçin';
 $lang['select_service'] = 'Hizmeti Seçin';
 $lang['select_provider'] = 'Hizmet Sağlayıcıyı Seçin';
