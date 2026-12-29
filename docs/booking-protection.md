@@ -2,18 +2,26 @@
 
 Public booking is limited so automated requests cannot fill the calendar.
 
-## Defaults
+## New settings
 
-| Limit | Default | Where to change it |
+Migration 071 inserts these rows only when they are missing. It does not change settings that already exist.
+
+| Setting | Inserted value | Where to change it |
 | --- | --- | --- |
-| Minimum notice | 240 minutes | Settings, Business Logic, book advance timeout |
-| Booking horizon | 30 days | Settings, Business Logic, future booking limit |
-| Bookings per email | 5 in 7 days | Settings, Business Logic |
-| Bookings per IP address | 5 in 7 days | Settings, Business Logic |
-| Daily booking cap | 10 per provider day | Settings, Business Logic |
-| Availability lookups | 60 per minute per IP | Code only |
-| Booking requests | 5 per 10 minutes per IP | Code only |
-| REST API | Off | Settings, API, Enable the REST API |
+| Bookings per email | 5 | Settings, Business Logic, Bookings per email |
+| Bookings per IP address | 5 | Settings, Business Logic, Bookings per IP address |
+| Booking limit window | 7 days | Settings, Business Logic, Booking limit window (days) |
+| Daily booking cap | 10 | Settings, Business Logic, Daily booking cap |
+| REST API | Off | Settings, Integrations, API, Enable the REST API |
+
+Book Advance Timeout and Future Booking Limit keep the values already stored. Change them in Settings, Business Logic if you want a different notice or horizon.
+
+## Limits that stay in code
+
+| Limit | Value |
+| --- | --- |
+| Availability lookups | 60 per minute per IP |
+| Booking requests | 5 per 10 minutes per IP |
 
 Gmail addresses ignore dots and plus tags, so `alex.batistella+meet@gmail.com` counts as `alexbatistella@gmail.com`.
 

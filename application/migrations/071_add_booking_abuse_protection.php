@@ -24,14 +24,11 @@ class Migration_Add_booking_abuse_protection extends EA_Migration
             ]);
         }
 
-        $this->upsert_setting('booking_limit_per_email', '5');
-        $this->upsert_setting('booking_limit_per_ip', '5');
-        $this->upsert_setting('booking_limit_window_days', '7');
-        $this->upsert_setting('booking_daily_cap', '10');
-        $this->upsert_setting('api_enabled', '0');
-
-        $this->replace_default('book_advance_timeout', '30', '240');
-        $this->replace_default('future_booking_limit', '90', '30');
+        $this->insert_setting_if_missing('booking_limit_per_email', '5');
+        $this->insert_setting_if_missing('booking_limit_per_ip', '5');
+        $this->insert_setting_if_missing('booking_limit_window_days', '7');
+        $this->insert_setting_if_missing('booking_daily_cap', '10');
+        $this->insert_setting_if_missing('api_enabled', '0');
     }
 
     /**
@@ -57,31 +54,15 @@ class Migration_Add_booking_abuse_protection extends EA_Migration
         }
     }
 
-    private function upsert_setting(string $name, string $value): void
+    private function insert_setting_if_missing(string $name, string $value): void
     {
-        if (!$this->db->get_where('settings', ['name' => $name])->num_rows()) {
-            $this->db->insert('settings', [
-                'name' => $name,
-                'value' => $value,
-            ]);
-        }
-    }
-
-    private function replace_default(string $name, string $previous, string $next): void
-    {
-        $row = $this->db->get_where('settings', ['name' => $name])->row_array();
-
-        if (empty($row)) {
-            $this->db->insert('settings', [
-                'name' => $name,
-                'value' => $next,
-            ]);
-
+        if ($this->db->get_where('settings', ['name' => $name])->num_rows()) {
             return;
         }
 
-        if ((string) $row['value'] === $previous) {
-            $this->db->update('settings', ['value' => $next], ['name' => $name]);
-        }
+        $this->db->insert('settings', [
+            'name' => $name,
+            'value' => $value,
+        ]);
     }
 }

@@ -7,7 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Added
 
-- Public bookings are limited to 5 per email and 5 per IP address in 7 days, and the booking page only offers times from 4 hours ahead through the next 30 days
+- Public bookings can be limited per email, per IP address, and per day from Settings, Business Logic
 
 ### Fixed
 
@@ -15,6 +15,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - Google Calendar invitations now identify the guest by email and ask Google to send the invitation and cancellation emails
 - The booking confirmation page no longer shows the Go To Booking Page button
 - The console sync command reconnects to MySQL after Google Calendar calls, reports the real error, and refuses to overlap another sync run
+- Booking protection labels, hints, and messages are translated in every supported language
 
 ### Changed
 

@@ -101,7 +101,7 @@
                                 <?= lang('timeout_minutes') ?>
                             </label>
                             <input id="book-advance-timeout" data-field="book_advance_timeout" class="form-control"
-                                   type="number" min="0">
+                                   type="number" min="15">
                             <div class="form-text text-muted">
                                 <small>
                                     <?= lang('book_advance_timeout_hint') ?>
@@ -116,7 +116,7 @@
                                 <?= lang('limit_days') ?>
                             </label>
                             <input id="future-booking-limit" data-field="future_booking_limit" class="form-control"
-                                   type="number" min="1">
+                                   type="number" min="15">
                             <div class="form-text text-muted">
                                 <small>
                                     <?= lang('future_booking_limit_hint') ?>
