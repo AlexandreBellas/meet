@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Thai
 $lang['page_title'] = 'จองการนัดหมายกับ';
+$lang['page_title_meet_person'] = 'นัดพบ %s';
 $lang['service_and_provider'] = 'บริการและผู้ให้บริการ';
 $lang['select_service'] = 'เลือก บริการ';
 $lang['select_provider'] = 'เลือก ผู้ให้บริการ';

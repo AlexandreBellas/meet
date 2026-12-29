@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Uzbek
 $lang['page_title'] = 'Uchrashuvni band qilish';
+$lang['page_title_meet_person'] = '%s bilan uchrashuv';
 $lang['service_and_provider'] = 'Xizmat va Mutaxassis';
 $lang['select_service'] = 'Xizmatni tanlang';
 $lang['select_provider'] = 'Mutaxassisni tanlang';

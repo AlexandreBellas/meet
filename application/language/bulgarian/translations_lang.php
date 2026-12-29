@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Bulgarian
 $lang['page_title'] = 'Запазете час с';
+$lang['page_title_meet_person'] = 'Среща с %s';
 $lang['service_and_provider'] = 'Изберете Услуга и Изпълнител';
 $lang['select_service'] = 'Изберете Услуга';
 $lang['select_provider'] = 'Изберете Изпълнител';

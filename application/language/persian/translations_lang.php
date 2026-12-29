@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Persian-by Mohsen Shamohamadi (mhsenpc@gmail.com)
 $lang['page_title'] = 'ثبت قرار ملاقات با';
+$lang['page_title_meet_person'] = 'دیدار با %s';
 $lang['service_and_provider'] = 'خدمات و ارائه دهنده';
 $lang['select_service'] = 'انتخاب خدمت';
 $lang['select_provider'] = 'انتخاب ارائه دهنده';

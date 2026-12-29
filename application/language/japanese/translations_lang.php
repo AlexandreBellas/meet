@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Japanese
 $lang['page_title'] = '予約システム - ';
+$lang['page_title_meet_person'] = '%s との打ち合わせ';
 $lang['service_and_provider'] = 'メニューと担当者の選択:';
 $lang['select_service'] = 'メニュー';
 $lang['select_provider'] = '担当者';

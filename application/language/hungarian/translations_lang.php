@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Hungarian
 $lang['page_title'] = 'Foglalj időpontot a ...';
+$lang['page_title_meet_person'] = 'Találkozó: %s';
 $lang['service_and_provider'] = 'Válassz szolgáltatást és szolgáltatót';
 $lang['select_service'] = 'Válassz szolgáltatást';
 $lang['select_provider'] = 'Válassz szolgáltatót';

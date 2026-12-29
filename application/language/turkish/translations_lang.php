@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 // Turkish
 $lang['page_title'] = 'Randevu Alınacak Kişi';
+$lang['page_title_meet_person'] = '%s ile görüşme';
 $lang['service_and_provider'] = 'Hizmet ve Hizmet Sağlayıcıyı Seçin';
 $lang['select_service'] = 'Hizmeti Seçin';
 $lang['select_provider'] = 'Hizmet Sağlayıcıyı Seçin';

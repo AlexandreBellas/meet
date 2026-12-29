@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#4F46E5">
     <meta name="google" content="notranslate">
 
-    <meta property="og:title" content="Meet Alexandre Batistella"/>
+    <?php $public_page_title = sprintf(lang('page_title_meet_person'), 'Alexandre Batistella'); ?>
+    <meta property="og:title" content="<?= e($public_page_title) ?>"/>
     <meta property="og:description" content="Book Your Appointment With A Few Clicks"/>
     <meta property="og:url" content="<?= base_url() ?>">
     <meta property="og:image" content="<?= base_url('assets/img/social-card.png') ?>"/>
@@ -15,7 +16,7 @@
 
     <?php slot('meta'); ?>
 
-    <title>Meet Alexandre Batistella</title>
+    <title><?= e($public_page_title) ?></title>
 
     <link rel="icon" type="image/svg+xml" href="<?= asset_url('assets/img/favicon.svg') ?>">
     <link rel="icon" type="image/x-icon" href="<?= asset_url('assets/img/favicon.ico') ?>">
