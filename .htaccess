@@ -28,6 +28,12 @@
     RewriteRule ^\.well-known(?:/|$) - [L]
     RewriteRule (^|/)\. - [F,L]
 
+    # Browsers request these at the site root even when the page links elsewhere.
+    # Existing files under assets/img are already served by the -f check below.
+    RewriteRule ^favicon\.ico$ assets/img/favicon.ico [L]
+    RewriteRule ^favicon\.svg$ assets/img/favicon.svg [L]
+    RewriteRule ^apple-touch-icon\.png$ assets/img/apple-touch-icon.png [L]
+
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ index.php/$1 [L]
