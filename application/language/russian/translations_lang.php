@@ -2,6 +2,7 @@
 // Russian
 $lang['page_title'] = 'Заказ оформлен с';
 $lang['page_title_meet_person'] = 'Встреча с %s';
+$lang['booking_preview_description'] = 'Буду рад пообщаться. Выбери время, которое тебе удобно.';
 $lang['service_and_provider'] = 'Выберите услугу и поставщика';
 $lang['select_service'] = 'Выберите услугу';
 $lang['select_provider'] = 'Выберите поставщика';

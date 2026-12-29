@@ -67,6 +67,7 @@ $autoload['helper'] = [
     'array',
     'asset',
     'client_ip',
+    'company_logo',
     'config',
     'database',
     'date',

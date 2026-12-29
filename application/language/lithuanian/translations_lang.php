@@ -2,6 +2,7 @@
 // Lithuanian
 $lang['page_title'] = 'Registravimasis vizitui – ';
 $lang['page_title_meet_person'] = 'Susitikimas su %s';
+$lang['booking_preview_description'] = 'Mielai pasikalbėčiau. Pasirink laiką, kuris tau tinka.';
 $lang['service_and_provider'] = 'Paslauga ir paslaugos teikėjas';
 $lang['select_service'] = 'Pasirinkite paslaugą';
 $lang['select_provider'] = 'Pasirinkite teikėją';

@@ -2,6 +2,7 @@
 // Romanian
 $lang['page_title'] = 'Programeaza întâlniri cu';
 $lang['page_title_meet_person'] = 'Întâlnire cu %s';
+$lang['booking_preview_description'] = 'Mi-ar plăcea să vorbim. Alege o oră care ți se potrivește.';
 $lang['service_and_provider'] = 'Selecteaza Serviciul si Furnizorul';
 $lang['select_service'] = 'Selecteaza Serviciul';
 $lang['select_provider'] = 'Selecteaza Furnizor';

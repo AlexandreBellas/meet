@@ -2,6 +2,7 @@
 // French
 $lang['page_title'] = 'Prendre rendez-vous avec...';
 $lang['page_title_meet_person'] = 'Rendez-vous avec %s';
+$lang['booking_preview_description'] = 'J\'aimerais beaucoup discuter. Choisis un horaire qui te convient.';
 $lang['service_and_provider'] = 'Choisissez une prestation et un exécutant';
 $lang['select_service'] = 'Choisissez une prestation';
 $lang['select_provider'] = 'Choisissez un exécutant';

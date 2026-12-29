@@ -2,6 +2,7 @@
 // Uzbek
 $lang['page_title'] = 'Uchrashuvni band qilish';
 $lang['page_title_meet_person'] = '%s bilan uchrashuv';
+$lang['booking_preview_description'] = 'Suhbatlashishdan xursand bo\'laman. O\'zingizga qulay vaqtni tanlang.';
 $lang['service_and_provider'] = 'Xizmat va Mutaxassis';
 $lang['select_service'] = 'Xizmatni tanlang';
 $lang['select_provider'] = 'Mutaxassisni tanlang';

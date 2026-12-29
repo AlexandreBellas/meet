@@ -98,10 +98,48 @@ class Booking extends EA_Controller
     }
 
     /**
-     * Render the booking page.
-    /**
-     * Render the booking page.
+     * Serve the stored company logo for link previews.
+     *
+     * Crawlers cannot use the base64 data URL kept in settings, so this route
+     * decodes that value and returns the image bytes.
      */
+    public function logo(): void
+    {
+        $request_method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+
+        if (!in_array($request_method, ['GET', 'HEAD'], true)) {
+            method('get');
+        }
+
+        $logo = decode_company_logo(setting('company_logo'));
+
+        if ($logo === null) {
+            show_404();
+
+            return;
+        }
+
+        $etag = '"' . $logo['hash'] . '"';
+        $request_etag = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+
+        header('Content-Type: ' . $logo['mime']);
+        header('Cache-Control: public, max-age=86400');
+        header('ETag: ' . $etag);
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . strlen($logo['bytes']));
+
+        if ($request_etag === $etag) {
+            http_response_code(304);
+            exit();
+        }
+
+        if ($request_method !== 'HEAD') {
+            echo $logo['bytes'];
+        }
+
+        exit();
+    }
+
     public function index(): void
     {
         method('get');

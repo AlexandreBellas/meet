@@ -2,6 +2,7 @@
 // Serbian
 $lang['page_title'] = 'Zakažite posetu';
 $lang['page_title_meet_person'] = 'Sastanak sa %s';
+$lang['booking_preview_description'] = 'Voleo bih da popričamo. Izaberi termin koji ti odgovara.';
 $lang['service_and_provider'] = 'Usluga i pružalac';
 $lang['select_service'] = 'Izaberite uslugu';
 $lang['select_provider'] = 'Izaberite izvršioca usluge';

@@ -2,6 +2,7 @@
 // Shqip
 $lang['page_title'] = 'Rezervoni Takim Me';
 $lang['page_title_meet_person'] = 'Takim me %s';
+$lang['booking_preview_description'] = 'Do të doja të flisnim. Zgjidh një orar që të përshtatet.';
 $lang['service_and_provider'] = 'Shërbimi & Ofruesi';
 $lang['select_service'] = 'Zgjidh Shërbimin';
 $lang['select_provider'] = 'Zgjidh Ofruesin';

@@ -2,6 +2,7 @@
 // Marathi
 $lang['page_title'] = 'अपॉईंटमेंट बुक करा';
 $lang['page_title_meet_person'] = '%s यांच्यासोबत भेट';
+$lang['booking_preview_description'] = 'मला बोलायला आवडेल. तुम्हाला सोयीची वेळ निवडा.';
 $lang['service_and_provider'] = 'प्रदाता आणि सेवा निवडा';
 $lang['select_service'] = 'सेवा निवडा';
 $lang['select_provider'] = ' व्यवस्थापक निवडा';

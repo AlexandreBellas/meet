@@ -2,6 +2,7 @@
 // Norwegian
 $lang['page_title'] = 'Bestill avtale med';
 $lang['page_title_meet_person'] = 'Møte med %s';
+$lang['booking_preview_description'] = 'Jeg vil gjerne ta en prat. Velg et tidspunkt som passer deg.';
 $lang['service_and_provider'] = 'Tjeneste & Leverandør';
 $lang['select_service'] = 'Velg Tjeneste';
 $lang['select_provider'] = 'Velg Leverandør';

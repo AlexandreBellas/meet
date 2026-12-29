@@ -2,6 +2,7 @@
 // Luxembourgish
 $lang['page_title'] = 'Huelt ee Termäin mat';
 $lang['page_title_meet_person'] = 'Rendez-vous mat %s';
+$lang['booking_preview_description'] = 'Ech géif gär schwätzen. Sich der eng Zäit eraus, déi der passt.';
 $lang['service_and_provider'] = 'Auswiel vun der Dingschtleeschtung an dem Mataarbechter';
 $lang['select_service'] = 'Auswiel vun der Dingschtleeschtung';
 $lang['select_provider'] = 'Auswiel vum Mataarbechter';

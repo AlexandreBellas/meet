@@ -2,6 +2,7 @@
 // Greek
 $lang['page_title'] = 'Κράτηση Ραντεβού Με';
 $lang['page_title_meet_person'] = 'Συνάντηση με %s';
+$lang['booking_preview_description'] = 'Θα χαρώ να τα πούμε. Διάλεξε μια ώρα που σε βολεύει.';
 $lang['service_and_provider'] = 'Υπηρεσία & Πάροχος';
 $lang['select_service'] = 'Επιλογή Υπηρεσίας';
 $lang['select_provider'] = 'Επιλογή Παρόχου';

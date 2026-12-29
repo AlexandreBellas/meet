@@ -2,6 +2,7 @@
 // Spanish
 $lang['page_title'] = 'Agendar una cita con';
 $lang['page_title_meet_person'] = 'Reunión con %s';
+$lang['booking_preview_description'] = 'Me encantaría charlar. Elige un horario que te venga bien.';
 $lang['service_and_provider'] = 'Seleccione Servicio y Proveedor';
 $lang['select_service'] = 'Seleccione Servicio';
 $lang['select_provider'] = 'Seleccione Proveedor';

@@ -2,6 +2,7 @@
 // Swedish
 $lang['page_title'] = 'Boka tid med ...';
 $lang['page_title_meet_person'] = 'Möte med %s';
+$lang['booking_preview_description'] = 'Jag pratar gärna. Välj en tid som passar dig.';
 $lang['service_and_provider'] = 'Välj tjänst och utförare';
 $lang['select_service'] = 'Välj tjänst';
 $lang['select_provider'] = 'Välj utförare';

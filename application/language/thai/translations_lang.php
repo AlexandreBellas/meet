@@ -2,6 +2,7 @@
 // Thai
 $lang['page_title'] = 'จองการนัดหมายกับ';
 $lang['page_title_meet_person'] = 'นัดพบ %s';
+$lang['booking_preview_description'] = 'ยินดีที่ได้คุยกัน เลือกเวลาที่สะดวกสำหรับคุณได้เลย';
 $lang['service_and_provider'] = 'บริการและผู้ให้บริการ';
 $lang['select_service'] = 'เลือก บริการ';
 $lang['select_provider'] = 'เลือก ผู้ให้บริการ';

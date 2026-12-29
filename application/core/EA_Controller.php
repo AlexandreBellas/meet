@@ -90,7 +90,13 @@ class EA_Controller extends CI_Controller
         $this->load_common_html_vars();
         $this->load_common_script_vars();
 
-        rate_limit(client_ip());
+        $is_public_logo =
+            strtolower((string) $this->router->class) === 'booking' &&
+            strtolower((string) $this->router->method) === 'logo';
+
+        if (!$is_public_logo) {
+            rate_limit(client_ip());
+        }
     }
 
     private function ensure_user_exists()

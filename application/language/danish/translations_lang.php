@@ -2,6 +2,7 @@
 // Danish
 $lang['page_title'] = 'Book tid ved ...';
 $lang['page_title_meet_person'] = 'Møde med %s';
+$lang['booking_preview_description'] = 'Jeg vil gerne snakke. Vælg et tidspunkt, der passer dig.';
 $lang['service_and_provider'] = 'Vælg tjeneste og leverandør';
 $lang['select_service'] = 'Vælg tjeneste';
 $lang['select_provider'] = 'Vælg leverandør';

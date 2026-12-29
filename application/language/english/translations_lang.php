@@ -2,6 +2,7 @@
 // English
 $lang['page_title'] = 'Book Appointment With';
 $lang['page_title_meet_person'] = 'Meet %s';
+$lang['booking_preview_description'] = 'I\'d love to chat. Grab a time that suits you.';
 $lang['service_and_provider'] = 'Service & Provider';
 $lang['select_service'] = 'Select Service';
 $lang['select_provider'] = 'Select Provider';

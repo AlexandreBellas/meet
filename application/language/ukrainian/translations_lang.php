@@ -2,6 +2,7 @@
 // Ukrainian
 $lang['page_title'] = 'Запис на прийом з';
 $lang['page_title_meet_person'] = 'Зустріч із %s';
+$lang['booking_preview_description'] = 'Буду радий поспілкуватися. Обери час, який тобі зручний.';
 $lang['service_and_provider'] = 'Послуга та Провайдер';
 $lang['select_service'] = 'Виберіть послугу';
 $lang['select_provider'] = 'Виберіть провайдера';

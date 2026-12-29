@@ -2,6 +2,7 @@
 // Bulgarian
 $lang['page_title'] = 'Запазете час с';
 $lang['page_title_meet_person'] = 'Среща с %s';
+$lang['booking_preview_description'] = 'Ще се радвам да поговорим. Избери час, който ти е удобен.';
 $lang['service_and_provider'] = 'Изберете Услуга и Изпълнител';
 $lang['select_service'] = 'Изберете Услуга';
 $lang['select_provider'] = 'Изберете Изпълнител';

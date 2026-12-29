@@ -2,6 +2,7 @@
 // Hungarian
 $lang['page_title'] = 'Foglalj időpontot a ...';
 $lang['page_title_meet_person'] = 'Találkozó: %s';
+$lang['booking_preview_description'] = 'Szívesen beszélgetnék. Válassz egy időpontot, ami neked megfelel.';
 $lang['service_and_provider'] = 'Válassz szolgáltatást és szolgáltatót';
 $lang['select_service'] = 'Válassz szolgáltatást';
 $lang['select_provider'] = 'Válassz szolgáltatót';
