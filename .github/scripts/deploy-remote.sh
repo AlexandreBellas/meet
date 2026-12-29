@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Unpack a release zip into SSH_REMOTE_PATH and replace the live tree.
+# Unpack a release zip from the SSH home deploy directory into SSH_REMOTE_PATH.
 # Runtime files under storage/ stay in place. The document root path is not renamed.
+# The archive and the staging directory stay outside the document root.
 set -euo pipefail
 
 reject() {
@@ -10,6 +11,7 @@ reject() {
 
 remote=${SSH_REMOTE_PATH-}
 archive=${ARCHIVE-}
+home=${HOME-}
 
 if [ -z "$remote" ]; then
   reject "SSH_REMOTE_PATH is empty."
@@ -24,6 +26,18 @@ esac
 case $remote in
   */) reject "SSH_REMOTE_PATH must not have a trailing slash." ;;
   *..*) reject "SSH_REMOTE_PATH must not contain .." ;;
+esac
+
+if [ -z "$home" ] || [ "$home" = "/" ]; then
+  reject "HOME is empty or /."
+fi
+case $home in
+  /[A-Za-z0-9._/-]*) ;;
+  *) reject "HOME is not an absolute path with safe characters." ;;
+esac
+case $home in
+  */) reject "HOME must not have a trailing slash." ;;
+  *..*) reject "HOME must not contain .." ;;
 esac
 
 case $archive in
@@ -46,20 +60,32 @@ if [ "$parent" = "/" ] || [ "$parent" = "$remote" ]; then
   reject "Refusing to deploy into a path next to the filesystem root."
 fi
 
+# Always use the home deploy directory. Never stage inside the document root,
+# even when the document-root parent is not writable.
+work=$home/.meet-deploy
+case $work in
+  "$remote"|"$remote"/*) reject "Deploy directory must not be inside the document root." ;;
+esac
+if [ -L "$work" ]; then
+  reject "Deploy directory is a symlink."
+fi
+
 command -v unzip >/dev/null 2>&1 || reject "unzip is not available."
 command -v rsync >/dev/null 2>&1 || reject "rsync is not available."
 
-if [ ! -f "$remote/$archive" ]; then
-  reject "Archive was not uploaded into the remote directory."
+# Drop any zip that an older deploy left in the document root.
+if [ -d "$remote" ]; then
+  find "$remote" -maxdepth 1 -type f -name 'meet-*.zip' -delete
 fi
 
-# Keep the zip and the unpacked tree outside the document root when the parent is writable.
-if [ -w "$parent" ] && [ -x "$parent" ]; then
-  work=$parent/.meet-deploy
-else
-  work=$remote/.meet-deploy
+if [ ! -f "$work/$archive" ]; then
+  reject "Archive was not uploaded into the home deploy directory."
 fi
+
 stage=$work/stage
+case $stage in
+  "$remote"|"$remote"/*) reject "Staging directory must not be inside the document root." ;;
+esac
 
 cleanup() {
   status=$?
@@ -77,7 +103,6 @@ trap cleanup EXIT
 
 mkdir -p "$work"
 chmod 700 "$work"
-mv -f -- "$remote/$archive" "$work/$archive"
 
 rm -rf -- "$stage"
 mkdir -m 700 "$stage"
@@ -106,7 +131,6 @@ rsync -a --delete --ignore-times \
   --exclude '/cgi-bin/***' \
   --exclude '/.well-known/***' \
   --exclude '/error_log' \
-  --exclude '/.meet-deploy/***' \
   --exclude '/meet-*.zip' \
   "$stage"/ "$remote"/
 
